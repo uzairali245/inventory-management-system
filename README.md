@@ -1,4 +1,4 @@
-# Hijab Inventory Management System
+# Inventory Management System
 
 Tracks stock for hijab designs and their colour variants. Each colour has its own barcode, and the system records units received, sold and left, plus when to reorder.
 
