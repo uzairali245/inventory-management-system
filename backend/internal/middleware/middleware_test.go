@@ -9,7 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/uzi/inventory-management-system/backend/internal/middleware"
+	"github.com/uzairali245/inventory-management-system/backend/internal/middleware"
 )
 
 var _ = Describe("Middleware", func() {

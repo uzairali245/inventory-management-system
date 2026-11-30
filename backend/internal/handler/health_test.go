@@ -11,8 +11,8 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/uzi/inventory-management-system/backend/internal/handler"
-	"github.com/uzi/inventory-management-system/backend/internal/router"
+	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
+	"github.com/uzairali245/inventory-management-system/backend/internal/router"
 )
 
 type fakePinger struct{ err error }

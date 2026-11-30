@@ -1,4 +1,4 @@
-module github.com/uzi/inventory-management-system/backend
+module github.com/uzairali245/inventory-management-system/backend
 
 go 1.26.0
 

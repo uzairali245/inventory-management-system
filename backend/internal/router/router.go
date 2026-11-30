@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/uzi/inventory-management-system/backend/internal/handler"
-	"github.com/uzi/inventory-management-system/backend/internal/httpx"
-	"github.com/uzi/inventory-management-system/backend/internal/middleware"
+	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
+	"github.com/uzairali245/inventory-management-system/backend/internal/httpx"
+	"github.com/uzairali245/inventory-management-system/backend/internal/middleware"
 )
 
 // Deps are the dependencies needed to build the router.

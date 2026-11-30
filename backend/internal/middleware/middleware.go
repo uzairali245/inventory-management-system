@@ -11,7 +11,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/uzi/inventory-management-system/backend/internal/httpx"
+	"github.com/uzairali245/inventory-management-system/backend/internal/httpx"
 )
 
 type ctxKey int

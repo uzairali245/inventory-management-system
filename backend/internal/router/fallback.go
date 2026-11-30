@@ -3,7 +3,7 @@ package router
 import (
 	"net/http"
 
-	"github.com/uzi/inventory-management-system/backend/internal/httpx"
+	"github.com/uzairali245/inventory-management-system/backend/internal/httpx"
 )
 
 // jsonFallback lets the ServeMux decide 404 vs 405 (keeping its automatic
