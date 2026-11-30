@@ -1,0 +1,73 @@
+.DEFAULT_GOAL := help
+SHELL := /bin/bash
+
+-include .env
+export
+
+MIGRATIONS_DIR := db/migrations
+GOBIN := $(shell go env GOPATH)/bin
+
+.PHONY: help
+help: ## Show this help
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
+
+.PHONY: tools
+tools: ## Install dev tools (ginkgo, migrate, sqlc, swag, mockgen, golangci-lint)
+	go install github.com/onsi/ginkgo/v2/ginkgo@latest
+	go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+	go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+	go install github.com/swaggo/swag/cmd/swag@latest
+	go install go.uber.org/mock/mockgen@latest
+	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+
+.PHONY: run
+run: ## Run the API locally (needs Postgres: `make db-up`)
+	go run ./cmd/api
+
+.PHONY: build
+build: ## Build the API binary into bin/
+	CGO_ENABLED=0 go build -trimpath -o bin/api ./cmd/api
+
+.PHONY: test
+test: ## Run unit specs with race detector + coverage
+	$(GOBIN)/ginkgo -r --label-filter='!integration' --race --cover --coverprofile=coverage.out
+
+.PHONY: test-integration
+test-integration: ## Run integration specs (needs Docker)
+	$(GOBIN)/ginkgo -r --label-filter=integration
+
+.PHONY: lint
+lint: ## Run golangci-lint
+	$(GOBIN)/golangci-lint run ./...
+
+.PHONY: fmt
+fmt: ## Format code
+	gofmt -s -w .
+
+.PHONY: db-up
+db-up: ## Start only Postgres via docker compose
+	docker compose -f ../docker-compose.yml up -d postgres
+
+.PHONY: migrate-up
+migrate-up: ## Apply all migrations
+	$(GOBIN)/migrate -path $(MIGRATIONS_DIR) -database "$(DATABASE_URL)" up
+
+.PHONY: migrate-down
+migrate-down: ## Roll back the last migration
+	$(GOBIN)/migrate -path $(MIGRATIONS_DIR) -database "$(DATABASE_URL)" down 1
+
+.PHONY: migrate-new
+migrate-new: ## Create a migration: make migrate-new name=create_users
+	$(GOBIN)/migrate create -ext sql -dir $(MIGRATIONS_DIR) -seq $(name)
+
+.PHONY: sqlc
+sqlc: ## Generate type-safe query code
+	$(GOBIN)/sqlc generate
+
+.PHONY: swag
+swag: ## Generate Swagger docs
+	$(GOBIN)/swag init -g cmd/api/main.go -o docs
+
+.PHONY: docker-build
+docker-build: ## Build the API Docker image
+	docker build -t ims-api:local .

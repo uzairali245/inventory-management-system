@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+          working-directory: backend
+
+      - name: Unit specs
+        run: |
+          go install github.com/onsi/ginkgo/v2/ginkgo@v2.34.0
+          ginkgo -r --label-filter='!integration' --race --cover --coverprofile=coverage.out
+
+      - name: Integration specs
+        run: ginkgo -r --label-filter=integration
+
+      - name: Docker build
+        run: docker build -t ims-api:ci .
+
+  # frontend job is added in milestone 8 once the Next.js app exists
