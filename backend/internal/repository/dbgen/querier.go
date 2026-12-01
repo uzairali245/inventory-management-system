@@ -59,6 +59,7 @@ type Querier interface {
 	ReportTopSellingColours(ctx context.Context, arg ReportTopSellingColoursParams) ([]ReportTopSellingColoursRow, error)
 	ReportTopSellingProducts(ctx context.Context, arg ReportTopSellingProductsParams) ([]ReportTopSellingProductsRow, error)
 	RevokeRefreshToken(ctx context.Context, id uuid.UUID) error
+	RevokeRefreshTokenByHash(ctx context.Context, tokenHash string) error
 	// Used on logout-everywhere and on refresh-token reuse detection.
 	RevokeUserRefreshTokens(ctx context.Context, userID uuid.UUID) error
 	SoftDeleteProduct(ctx context.Context, id uuid.UUID) (int64, error)

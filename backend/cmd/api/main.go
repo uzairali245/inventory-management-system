@@ -12,10 +12,13 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/uzairali245/inventory-management-system/backend/internal/auth"
 	"github.com/uzairali245/inventory-management-system/backend/internal/config"
 	"github.com/uzairali245/inventory-management-system/backend/internal/database"
 	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
+	"github.com/uzairali245/inventory-management-system/backend/internal/repository"
 	"github.com/uzairali245/inventory-management-system/backend/internal/router"
+	"github.com/uzairali245/inventory-management-system/backend/internal/service"
 )
 
 func main() {
@@ -37,18 +40,31 @@ func run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	tokens, err := auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTokenTTL)
+	if err != nil {
+		return err
+	}
+
 	pool, err := database.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
 
+	users := repository.NewUserRepo(pool)
+	sessions := repository.NewSessionRepo(pool)
+	authSvc := service.NewAuthService(users, sessions, tokens, cfg.RefreshTokenTTL)
+	userSvc := service.NewUserService(users, sessions)
+
 	srv := &http.Server{
 		Addr: cfg.Addr(),
 		Handler: router.New(router.Deps{
 			Logger:      logger,
 			CORSOrigins: cfg.CORSOrigins,
+			Tokens:      tokens,
 			Health:      handler.NewHealthHandler(pool),
+			Auth:        handler.NewAuthHandler(authSvc, handler.CookieConfig{Secure: cfg.CookieSecure}),
+			Users:       handler.NewUserHandler(userSvc),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

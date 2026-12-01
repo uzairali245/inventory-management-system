@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/uzairali245/inventory-management-system/backend/internal/domain"
 	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
 	"github.com/uzairali245/inventory-management-system/backend/internal/httpx"
 	"github.com/uzairali245/inventory-management-system/backend/internal/middleware"
@@ -14,19 +15,41 @@ import (
 type Deps struct {
 	Logger      *slog.Logger
 	CORSOrigins []string
+	Tokens      middleware.TokenVerifier
 	Health      *handler.HealthHandler
+	Auth        *handler.AuthHandler
+	Users       *handler.UserHandler
 }
 
 // New returns the fully wired root handler.
 func New(d Deps) http.Handler {
 	mux := http.NewServeMux()
 
+	authn := middleware.Authenticate(d.Tokens)
+	// staff: any logged-in user. admin: admins only.
+	staff := func(h http.HandlerFunc) http.Handler {
+		return httpx.Chain(h, authn, middleware.RequireRole(domain.RoleAdmin, domain.RoleStaff))
+	}
+	admin := func(h http.HandlerFunc) http.Handler {
+		return httpx.Chain(h, authn, middleware.RequireRole(domain.RoleAdmin))
+	}
+
 	// Ops (unversioned)
 	mux.HandleFunc("GET /healthz", d.Health.Healthz)
 	mux.HandleFunc("GET /readyz", d.Health.Readyz)
 
-	// API v1 routes are registered here in later milestones, e.g.
-	// mux.Handle("GET /api/v1/products", staff(h.ListProducts))
+	// Sessions (public: authenticated by credentials or the refresh cookie)
+	mux.HandleFunc("POST /api/v1/sessions", d.Auth.Login)
+	mux.HandleFunc("POST /api/v1/sessions/refresh", d.Auth.Refresh)
+	mux.HandleFunc("DELETE /api/v1/sessions/current", d.Auth.Logout)
+
+	// Users
+	mux.Handle("GET /api/v1/users/me", staff(d.Users.Me))
+	mux.Handle("GET /api/v1/users", admin(d.Users.List))
+	mux.Handle("POST /api/v1/users", admin(d.Users.Create))
+	mux.Handle("GET /api/v1/users/{id}", admin(d.Users.Get))
+	mux.Handle("PATCH /api/v1/users/{id}", admin(d.Users.Update))
+	mux.Handle("DELETE /api/v1/users/{id}", admin(d.Users.Delete))
 
 	return httpx.Chain(jsonFallback(mux),
 		middleware.RequestID,

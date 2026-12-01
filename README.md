@@ -44,3 +44,26 @@ make help                 # all targets
 - **product_variants**: one colour of a design, with its own SKU, EAN-13 barcode, units left and reorder level
 - **stock_movements**: an append-only ledger (restock, sale, return, adjustment, damaged). The database rejects edits and deletes, and enforces the sign of each type.
 - **variant_stock_summary** (view): received, sold (net of returns), returned, damaged, left, revenue and stock value per colour
+
+## API
+
+Base path: `/api/v1`. Responses use `{"data": ...}`; errors use `{"error": {"code", "message", "details"}}`.
+
+### Auth
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| POST | `/sessions` | public | Log in. Returns a 15-min JWT access token; sets the refresh token as an httpOnly cookie (7 days). |
+| POST | `/sessions/refresh` | refresh cookie | Rotates the refresh token. Replaying an old one revokes all of that user's sessions. |
+| DELETE | `/sessions/current` | refresh cookie | Log out. |
+| GET | `/users/me` | any user | The current user. |
+| GET, POST | `/users` | admin | List (`?page=&limit=`) / create users. |
+| GET, PATCH, DELETE | `/users/{id}` | admin | Admins can't change their own role or delete themselves. Password or role changes end that user's sessions. |
+
+Send the access token as `Authorization: Bearer <token>`.
+
+```bash
+curl -s -c cookies.txt -X POST localhost:8080/api/v1/sessions \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"Admin123!"}'
+```
