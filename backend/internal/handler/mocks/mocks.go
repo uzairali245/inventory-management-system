@@ -335,6 +335,92 @@ func (mr *MockCatalogServiceMockRecorder) UpdateVariant(ctx, actor, id, in any) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateVariant", reflect.TypeOf((*MockCatalogService)(nil).UpdateVariant), ctx, actor, id, in)
 }
 
+// MockStockService is a mock of StockService interface.
+type MockStockService struct {
+	ctrl     *gomock.Controller
+	recorder *MockStockServiceMockRecorder
+	isgomock struct{}
+}
+
+// MockStockServiceMockRecorder is the mock recorder for MockStockService.
+type MockStockServiceMockRecorder struct {
+	mock *MockStockService
+}
+
+// NewMockStockService creates a new mock instance.
+func NewMockStockService(ctrl *gomock.Controller) *MockStockService {
+	mock := &MockStockService{ctrl: ctrl}
+	mock.recorder = &MockStockServiceMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockStockService) EXPECT() *MockStockServiceMockRecorder {
+	return m.recorder
+}
+
+// GetMovement mocks base method.
+func (m *MockStockService) GetMovement(ctx context.Context, id uuid.UUID) (domain.Movement, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMovement", ctx, id)
+	ret0, _ := ret[0].(domain.Movement)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMovement indicates an expected call of GetMovement.
+func (mr *MockStockServiceMockRecorder) GetMovement(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMovement", reflect.TypeOf((*MockStockService)(nil).GetMovement), ctx, id)
+}
+
+// ListMovements mocks base method.
+func (m *MockStockService) ListMovements(ctx context.Context, f domain.MovementFilter, p domain.Page) ([]domain.Movement, int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListMovements", ctx, f, p)
+	ret0, _ := ret[0].([]domain.Movement)
+	ret1, _ := ret[1].(int)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListMovements indicates an expected call of ListMovements.
+func (mr *MockStockServiceMockRecorder) ListMovements(ctx, f, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMovements", reflect.TypeOf((*MockStockService)(nil).ListMovements), ctx, f, p)
+}
+
+// RecordMovement mocks base method.
+func (m *MockStockService) RecordMovement(ctx context.Context, actor domain.Principal, in service.RecordMovementInput) (service.MovementResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RecordMovement", ctx, actor, in)
+	ret0, _ := ret[0].(service.MovementResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RecordMovement indicates an expected call of RecordMovement.
+func (mr *MockStockServiceMockRecorder) RecordMovement(ctx, actor, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordMovement", reflect.TypeOf((*MockStockService)(nil).RecordMovement), ctx, actor, in)
+}
+
+// VariantMovements mocks base method.
+func (m *MockStockService) VariantMovements(ctx context.Context, variantID uuid.UUID, p domain.Page) ([]domain.Movement, int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VariantMovements", ctx, variantID, p)
+	ret0, _ := ret[0].([]domain.Movement)
+	ret1, _ := ret[1].(int)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// VariantMovements indicates an expected call of VariantMovements.
+func (mr *MockStockServiceMockRecorder) VariantMovements(ctx, variantID, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VariantMovements", reflect.TypeOf((*MockStockService)(nil).VariantMovements), ctx, variantID, p)
+}
+
 // MockUserService is a mock of UserService interface.
 type MockUserService struct {
 	ctrl     *gomock.Controller

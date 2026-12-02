@@ -39,6 +39,14 @@ type CatalogService interface {
 	DeleteVariant(ctx context.Context, actor domain.Principal, id uuid.UUID) error
 }
 
+// StockService is implemented by *service.StockService.
+type StockService interface {
+	RecordMovement(ctx context.Context, actor domain.Principal, in service.RecordMovementInput) (service.MovementResult, error)
+	GetMovement(ctx context.Context, id uuid.UUID) (domain.Movement, error)
+	ListMovements(ctx context.Context, f domain.MovementFilter, p domain.Page) ([]domain.Movement, int, error)
+	VariantMovements(ctx context.Context, variantID uuid.UUID, p domain.Page) ([]domain.Movement, int, error)
+}
+
 // UserService is implemented by *service.UserService.
 type UserService interface {
 	Get(ctx context.Context, id uuid.UUID) (domain.User, error)

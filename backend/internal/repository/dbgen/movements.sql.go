@@ -103,6 +103,57 @@ func (q *Queries) GetMovement(ctx context.Context, id uuid.UUID) (StockMovement,
 	return i, err
 }
 
+const getMovementDetail = `-- name: GetMovementDetail :one
+SELECT m.id, m.variant_id, m.user_id, m.type, m.quantity, m.unit_price, m.note, m.created_at,
+       v.sku, v.colour_name, v.barcode, v.product_id,
+       p.name AS product_name,
+       u.name AS user_name
+FROM stock_movements m
+JOIN product_variants v ON v.id = m.variant_id
+JOIN products p         ON p.id = v.product_id
+LEFT JOIN users u       ON u.id = m.user_id
+WHERE m.id = $1
+`
+
+type GetMovementDetailRow struct {
+	ID          uuid.UUID           `json:"id"`
+	VariantID   uuid.UUID           `json:"variant_id"`
+	UserID      *uuid.UUID          `json:"user_id"`
+	Type        string              `json:"type"`
+	Quantity    int32               `json:"quantity"`
+	UnitPrice   decimal.NullDecimal `json:"unit_price"`
+	Note        string              `json:"note"`
+	CreatedAt   time.Time           `json:"created_at"`
+	Sku         string              `json:"sku"`
+	ColourName  string              `json:"colour_name"`
+	Barcode     string              `json:"barcode"`
+	ProductID   uuid.UUID           `json:"product_id"`
+	ProductName string              `json:"product_name"`
+	UserName    *string             `json:"user_name"`
+}
+
+func (q *Queries) GetMovementDetail(ctx context.Context, id uuid.UUID) (GetMovementDetailRow, error) {
+	row := q.db.QueryRow(ctx, getMovementDetail, id)
+	var i GetMovementDetailRow
+	err := row.Scan(
+		&i.ID,
+		&i.VariantID,
+		&i.UserID,
+		&i.Type,
+		&i.Quantity,
+		&i.UnitPrice,
+		&i.Note,
+		&i.CreatedAt,
+		&i.Sku,
+		&i.ColourName,
+		&i.Barcode,
+		&i.ProductID,
+		&i.ProductName,
+		&i.UserName,
+	)
+	return i, err
+}
+
 const listMovements = `-- name: ListMovements :many
 SELECT m.id, m.variant_id, m.user_id, m.type, m.quantity, m.unit_price, m.note, m.created_at,
        v.sku, v.colour_name, v.barcode, v.product_id,
@@ -189,4 +240,18 @@ func (q *Queries) ListMovements(ctx context.Context, arg ListMovementsParams) ([
 		return nil, err
 	}
 	return items, nil
+}
+
+const netUnitsSold = `-- name: NetUnitsSold :one
+SELECT COALESCE(-sum(quantity), 0)::int
+FROM stock_movements
+WHERE variant_id = $1 AND type IN ('sale', 'return')
+`
+
+// Sales minus returns for one colour (the most that can still be returned).
+func (q *Queries) NetUnitsSold(ctx context.Context, variantID uuid.UUID) (int32, error) {
+	row := q.db.QueryRow(ctx, netUnitsSold, variantID)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
 }

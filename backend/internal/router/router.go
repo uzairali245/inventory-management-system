@@ -20,6 +20,7 @@ type Deps struct {
 	Auth        *handler.AuthHandler
 	Users       *handler.UserHandler
 	Catalog     *handler.CatalogHandler
+	Stock       *handler.StockHandler
 }
 
 // New returns the fully wired root handler.
@@ -72,6 +73,14 @@ func New(d Deps) http.Handler {
 	mux.Handle("GET /api/v1/variants/{id}", staff(d.Catalog.GetVariant))
 	mux.Handle("PATCH /api/v1/variants/{id}", admin(d.Catalog.UpdateVariant))
 	mux.Handle("DELETE /api/v1/variants/{id}", admin(d.Catalog.DeleteVariant))
+	mux.Handle("GET /api/v1/variants/{id}/movements", staff(d.Stock.VariantMovements))
+
+	// Stock movements: an append-only ledger (create + read, no update/delete).
+	// Staff may record sale/return/restock; the service limits adjustment and
+	// damaged to admins.
+	mux.Handle("POST /api/v1/movements", staff(d.Stock.CreateMovement))
+	mux.Handle("GET /api/v1/movements", staff(d.Stock.ListMovements))
+	mux.Handle("GET /api/v1/movements/{id}", staff(d.Stock.GetMovement))
 
 	return httpx.Chain(jsonFallback(mux),
 		middleware.RequestID,

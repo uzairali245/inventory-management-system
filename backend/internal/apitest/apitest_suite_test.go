@@ -52,6 +52,7 @@ var _ = BeforeSuite(func(ctx SpecContext) {
 			handler.CookieConfig{Secure: false}), // httptest serves plain http
 		Users:   handler.NewUserHandler(service.NewUserService(users, sessions)),
 		Catalog: handler.NewCatalogHandler(service.NewCatalogService(repository.NewCatalogRepo(tdb.Pool))),
+		Stock:   handler.NewStockHandler(service.NewStockService(repository.NewStockRepo(tdb.Pool))),
 	}))
 }, NodeTimeout(2*time.Minute))
 

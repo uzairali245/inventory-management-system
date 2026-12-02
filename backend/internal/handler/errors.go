@@ -20,6 +20,7 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		verr *domain.ValidationError
 		cerr *domain.ConflictError
 		ferr *domain.ForbiddenError
+		serr *domain.InsufficientStockError
 	)
 	switch {
 	case errors.As(err, &verr):
@@ -36,8 +37,11 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 		httpx.WriteError(w, http.StatusForbidden, "forbidden", "you do not have permission to do this", nil)
 	case errors.Is(err, domain.ErrNotFound):
 		httpx.WriteError(w, http.StatusNotFound, "not_found", "resource not found", nil)
+	case errors.As(err, &serr):
+		httpx.WriteError(w, http.StatusConflict, "insufficient_stock", serr.Error(),
+			map[string]int{"available": serr.Available, "requested": serr.Requested})
 	case errors.As(err, &cerr):
-		httpx.WriteError(w, http.StatusConflict, cerr.Code, cerr.Message, nil)
+		httpx.WriteError(w, http.StatusConflict, cerr.Code, cerr.Message, cerr.Details)
 	case errors.Is(err, domain.ErrConflict):
 		httpx.WriteError(w, http.StatusConflict, "conflict", "conflict", nil)
 	default:

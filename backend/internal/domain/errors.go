@@ -21,10 +21,11 @@ var (
 )
 
 // ConflictError is an ErrConflict with a machine-readable code and message,
-// e.g. code "email_taken".
+// e.g. code "email_taken". Details, if set, is returned to the client.
 type ConflictError struct {
 	Code    string
 	Message string
+	Details any
 }
 
 func (e *ConflictError) Error() string { return e.Message }

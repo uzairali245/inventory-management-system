@@ -76,3 +76,21 @@ FROM variant_stock_summary s
 JOIN product_variants v ON v.id = s.variant_id
 JOIN products p         ON p.id = s.product_id
 WHERE s.variant_id = @id;
+
+-- name: LockVariant :one
+-- Locks one colour row (not its product) for a stock movement and returns it
+-- with the effective selling price.
+SELECT v.*, p.name AS product_name, p.is_active AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
+WHERE v.id = @id
+FOR UPDATE OF v;
+
+-- name: LockVariantByBarcode :one
+SELECT v.*, p.name AS product_name, p.is_active AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
+WHERE v.barcode = @barcode
+FOR UPDATE OF v;

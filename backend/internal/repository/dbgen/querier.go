@@ -32,6 +32,7 @@ type Querier interface {
 	DeleteVariant(ctx context.Context, id uuid.UUID) (int64, error)
 	GetCategory(ctx context.Context, id uuid.UUID) (Category, error)
 	GetMovement(ctx context.Context, id uuid.UUID) (StockMovement, error)
+	GetMovementDetail(ctx context.Context, id uuid.UUID) (GetMovementDetailRow, error)
 	GetProduct(ctx context.Context, id uuid.UUID) (GetProductRow, error)
 	// Locked so two concurrent refreshes cannot both rotate the same token.
 	GetRefreshTokenByHashForUpdate(ctx context.Context, tokenHash string) (RefreshToken, error)
@@ -54,6 +55,12 @@ type Querier interface {
 	ListVariants(ctx context.Context, arg ListVariantsParams) ([]ListVariantsRow, error)
 	// Batch-load colours for a page of products (avoids N+1 in the product list).
 	ListVariantsByProductIDs(ctx context.Context, productIds []uuid.UUID) ([]ProductVariant, error)
+	// Locks one colour row (not its product) for a stock movement and returns it
+	// with the effective selling price.
+	LockVariant(ctx context.Context, id uuid.UUID) (LockVariantRow, error)
+	LockVariantByBarcode(ctx context.Context, barcode string) (LockVariantByBarcodeRow, error)
+	// Sales minus returns for one colour (the most that can still be returned).
+	NetUnitsSold(ctx context.Context, variantID uuid.UUID) (int32, error)
 	// Sales-over-time chart: one row per day, zero-filled.
 	ReportDailySales(ctx context.Context, since time.Time) ([]ReportDailySalesRow, error)
 	ReportLowStock(ctx context.Context) ([]ReportLowStockRow, error)

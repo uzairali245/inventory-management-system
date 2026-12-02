@@ -38,6 +38,21 @@ make test-integration     # schema/query specs (Docker, or TEST_DATABASE_URL)
 make help                 # all targets
 ```
 
+### Stock movements
+
+The ledger is append-only: movements are created and read, never edited or deleted. Corrections are new `adjustment` movements.
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/movements` | `{"variant_id" or "barcode", "type", "quantity", "unit_price"?, "note"?}`. `quantity` is a positive number of units (signed for `adjustment`). Staff can record `sale`, `return` and `restock`; `adjustment` and `damaged` are admin-only. Sales and returns default to the colour's current price. Returns the movement and the colour's new `units_left`. |
+| GET | `/movements` | `?variant_id=`, `product_id`, `type`, `from`, `to` (date or RFC 3339; a plain `to` date includes that day), `page`, `limit`. Newest first. |
+| GET | `/movements/{id}` | |
+| GET | `/variants/{id}/movements` | One colour's history. |
+
+Scan and sell: `POST /movements {"barcode": "5012345000015", "type": "sale", "quantity": 1}`.
+
+Each movement locks its colour's row for the duration of the transaction, so simultaneous sales queue up and can't oversell. A sale larger than the stock on hand returns `409 insufficient_stock` with `available` and `requested`. A return larger than the units sold returns `409 return_exceeds_sales`.
+
 ## Data model
 
 - **products**: a hijab design (material, style, size, base and cost price)

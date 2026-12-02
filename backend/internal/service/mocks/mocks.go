@@ -463,6 +463,90 @@ func (mr *MockCatalogRepositoryMockRecorder) UpdateVariant(ctx, id, u any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateVariant", reflect.TypeOf((*MockCatalogRepository)(nil).UpdateVariant), ctx, id, u)
 }
 
+// MockStockRepository is a mock of StockRepository interface.
+type MockStockRepository struct {
+	ctrl     *gomock.Controller
+	recorder *MockStockRepositoryMockRecorder
+	isgomock struct{}
+}
+
+// MockStockRepositoryMockRecorder is the mock recorder for MockStockRepository.
+type MockStockRepositoryMockRecorder struct {
+	mock *MockStockRepository
+}
+
+// NewMockStockRepository creates a new mock instance.
+func NewMockStockRepository(ctrl *gomock.Controller) *MockStockRepository {
+	mock := &MockStockRepository{ctrl: ctrl}
+	mock.recorder = &MockStockRepositoryMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockStockRepository) EXPECT() *MockStockRepositoryMockRecorder {
+	return m.recorder
+}
+
+// GetMovement mocks base method.
+func (m *MockStockRepository) GetMovement(ctx context.Context, id uuid.UUID) (domain.Movement, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMovement", ctx, id)
+	ret0, _ := ret[0].(domain.Movement)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMovement indicates an expected call of GetMovement.
+func (mr *MockStockRepositoryMockRecorder) GetMovement(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMovement", reflect.TypeOf((*MockStockRepository)(nil).GetMovement), ctx, id)
+}
+
+// InVariantTx mocks base method.
+func (m *MockStockRepository) InVariantTx(ctx context.Context, ref domain.VariantRef, fn func(context.Context, repository.StockTx, domain.Variant) error) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InVariantTx", ctx, ref, fn)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// InVariantTx indicates an expected call of InVariantTx.
+func (mr *MockStockRepositoryMockRecorder) InVariantTx(ctx, ref, fn any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InVariantTx", reflect.TypeOf((*MockStockRepository)(nil).InVariantTx), ctx, ref, fn)
+}
+
+// ListMovements mocks base method.
+func (m *MockStockRepository) ListMovements(ctx context.Context, f domain.MovementFilter, p domain.Page) ([]domain.Movement, int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListMovements", ctx, f, p)
+	ret0, _ := ret[0].([]domain.Movement)
+	ret1, _ := ret[1].(int)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListMovements indicates an expected call of ListMovements.
+func (mr *MockStockRepositoryMockRecorder) ListMovements(ctx, f, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListMovements", reflect.TypeOf((*MockStockRepository)(nil).ListMovements), ctx, f, p)
+}
+
+// VariantExists mocks base method.
+func (m *MockStockRepository) VariantExists(ctx context.Context, id uuid.UUID) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "VariantExists", ctx, id)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// VariantExists indicates an expected call of VariantExists.
+func (mr *MockStockRepositoryMockRecorder) VariantExists(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VariantExists", reflect.TypeOf((*MockStockRepository)(nil).VariantExists), ctx, id)
+}
+
 // MockTokenIssuer is a mock of TokenIssuer interface.
 type MockTokenIssuer struct {
 	ctrl     *gomock.Controller

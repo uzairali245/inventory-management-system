@@ -53,6 +53,16 @@ type CatalogRepository interface {
 	DeleteVariant(ctx context.Context, id uuid.UUID) error
 }
 
+// StockRepository persists the stock ledger. InVariantTx runs fn with the
+// colour row locked, in one transaction.
+type StockRepository interface {
+	InVariantTx(ctx context.Context, ref domain.VariantRef,
+		fn func(ctx context.Context, tx repository.StockTx, v domain.Variant) error) error
+	GetMovement(ctx context.Context, id uuid.UUID) (domain.Movement, error)
+	ListMovements(ctx context.Context, f domain.MovementFilter, p domain.Page) ([]domain.Movement, int, error)
+	VariantExists(ctx context.Context, id uuid.UUID) (bool, error)
+}
+
 // TokenIssuer issues access tokens.
 type TokenIssuer interface {
 	Issue(userID uuid.UUID, role domain.Role) (string, time.Time, error)

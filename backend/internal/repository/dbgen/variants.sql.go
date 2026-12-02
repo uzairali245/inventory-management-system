@@ -395,6 +395,104 @@ func (q *Queries) ListVariantsByProductIDs(ctx context.Context, productIds []uui
 	return items, nil
 }
 
+const lockVariant = `-- name: LockVariant :one
+SELECT v.id, v.product_id, v.colour_name, v.colour_hex, v.sku, v.barcode, v.price_override, v.quantity_on_hand, v.reorder_level, v.created_at, v.updated_at, p.name AS product_name, p.is_active AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
+WHERE v.id = $1
+FOR UPDATE OF v
+`
+
+type LockVariantRow struct {
+	ID              uuid.UUID           `json:"id"`
+	ProductID       uuid.UUID           `json:"product_id"`
+	ColourName      string              `json:"colour_name"`
+	ColourHex       string              `json:"colour_hex"`
+	Sku             string              `json:"sku"`
+	Barcode         string              `json:"barcode"`
+	PriceOverride   decimal.NullDecimal `json:"price_override"`
+	QuantityOnHand  int32               `json:"quantity_on_hand"`
+	ReorderLevel    int32               `json:"reorder_level"`
+	CreatedAt       time.Time           `json:"created_at"`
+	UpdatedAt       time.Time           `json:"updated_at"`
+	ProductName     string              `json:"product_name"`
+	ProductIsActive bool                `json:"product_is_active"`
+	UnitPrice       decimal.Decimal     `json:"unit_price"`
+}
+
+// Locks one colour row (not its product) for a stock movement and returns it
+// with the effective selling price.
+func (q *Queries) LockVariant(ctx context.Context, id uuid.UUID) (LockVariantRow, error) {
+	row := q.db.QueryRow(ctx, lockVariant, id)
+	var i LockVariantRow
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.ColourName,
+		&i.ColourHex,
+		&i.Sku,
+		&i.Barcode,
+		&i.PriceOverride,
+		&i.QuantityOnHand,
+		&i.ReorderLevel,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ProductName,
+		&i.ProductIsActive,
+		&i.UnitPrice,
+	)
+	return i, err
+}
+
+const lockVariantByBarcode = `-- name: LockVariantByBarcode :one
+SELECT v.id, v.product_id, v.colour_name, v.colour_hex, v.sku, v.barcode, v.price_override, v.quantity_on_hand, v.reorder_level, v.created_at, v.updated_at, p.name AS product_name, p.is_active AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
+WHERE v.barcode = $1
+FOR UPDATE OF v
+`
+
+type LockVariantByBarcodeRow struct {
+	ID              uuid.UUID           `json:"id"`
+	ProductID       uuid.UUID           `json:"product_id"`
+	ColourName      string              `json:"colour_name"`
+	ColourHex       string              `json:"colour_hex"`
+	Sku             string              `json:"sku"`
+	Barcode         string              `json:"barcode"`
+	PriceOverride   decimal.NullDecimal `json:"price_override"`
+	QuantityOnHand  int32               `json:"quantity_on_hand"`
+	ReorderLevel    int32               `json:"reorder_level"`
+	CreatedAt       time.Time           `json:"created_at"`
+	UpdatedAt       time.Time           `json:"updated_at"`
+	ProductName     string              `json:"product_name"`
+	ProductIsActive bool                `json:"product_is_active"`
+	UnitPrice       decimal.Decimal     `json:"unit_price"`
+}
+
+func (q *Queries) LockVariantByBarcode(ctx context.Context, barcode string) (LockVariantByBarcodeRow, error) {
+	row := q.db.QueryRow(ctx, lockVariantByBarcode, barcode)
+	var i LockVariantByBarcodeRow
+	err := row.Scan(
+		&i.ID,
+		&i.ProductID,
+		&i.ColourName,
+		&i.ColourHex,
+		&i.Sku,
+		&i.Barcode,
+		&i.PriceOverride,
+		&i.QuantityOnHand,
+		&i.ReorderLevel,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ProductName,
+		&i.ProductIsActive,
+		&i.UnitPrice,
+	)
+	return i, err
+}
+
 const updateVariant = `-- name: UpdateVariant :one
 UPDATE product_variants SET
     colour_name    = COALESCE($1, colour_name),
