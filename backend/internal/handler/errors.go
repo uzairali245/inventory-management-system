@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"log/slog"
+	"maps"
 	"net/http"
 
 	"github.com/google/uuid"
@@ -47,6 +48,12 @@ func writeError(w http.ResponseWriter, r *http.Request, err error) {
 	}
 }
 
+// extraValidator is implemented by requests with checks that struct tags
+// cannot express (money, optional/nullable fields). It adds to fields.
+type extraValidator interface {
+	validateExtra(fields map[string]string)
+}
+
 // decodeAndValidate reads a JSON body into dst and validates it, writing a
 // 400 (bad JSON) or 422 (invalid fields) response on failure.
 func decodeAndValidate(w http.ResponseWriter, r *http.Request, dst any) bool {
@@ -54,8 +61,20 @@ func decodeAndValidate(w http.ResponseWriter, r *http.Request, dst any) bool {
 		httpx.WriteError(w, http.StatusBadRequest, "invalid_json", err.Error(), nil)
 		return false
 	}
+	fields := map[string]string{}
 	if err := httpx.Validate(dst); err != nil {
-		writeError(w, r, err)
+		var verr *domain.ValidationError
+		if !errors.As(err, &verr) {
+			writeError(w, r, err)
+			return false
+		}
+		maps.Copy(fields, verr.Fields)
+	}
+	if ev, ok := dst.(extraValidator); ok {
+		ev.validateExtra(fields)
+	}
+	if len(fields) > 0 {
+		writeError(w, r, &domain.ValidationError{Fields: fields})
 		return false
 	}
 	return true
@@ -76,4 +95,23 @@ func pathID(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
 func principal(r *http.Request) domain.Principal {
 	p, _ := middleware.PrincipalFrom(r.Context())
 	return p
+}
+
+// mergeValidation combines validation errors from several parsers into one.
+func mergeValidation(errs ...error) error {
+	fields := map[string]string{}
+	for _, err := range errs {
+		if err == nil {
+			continue
+		}
+		var verr *domain.ValidationError
+		if !errors.As(err, &verr) {
+			return err
+		}
+		maps.Copy(fields, verr.Fields)
+	}
+	if len(fields) == 0 {
+		return nil
+	}
+	return &domain.ValidationError{Fields: fields}
 }

@@ -55,6 +55,7 @@ func run() error {
 	sessions := repository.NewSessionRepo(pool)
 	authSvc := service.NewAuthService(users, sessions, tokens, cfg.RefreshTokenTTL)
 	userSvc := service.NewUserService(users, sessions)
+	catalogSvc := service.NewCatalogService(repository.NewCatalogRepo(pool))
 
 	srv := &http.Server{
 		Addr: cfg.Addr(),
@@ -65,6 +66,7 @@ func run() error {
 			Health:      handler.NewHealthHandler(pool),
 			Auth:        handler.NewAuthHandler(authSvc, handler.CookieConfig{Secure: cfg.CookieSecure}),
 			Users:       handler.NewUserHandler(userSvc),
+			Catalog:     handler.NewCatalogHandler(catalogSvc),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

@@ -32,13 +32,15 @@ type Querier interface {
 	DeleteVariant(ctx context.Context, id uuid.UUID) (int64, error)
 	GetCategory(ctx context.Context, id uuid.UUID) (Category, error)
 	GetMovement(ctx context.Context, id uuid.UUID) (StockMovement, error)
-	GetProduct(ctx context.Context, id uuid.UUID) (Product, error)
+	GetProduct(ctx context.Context, id uuid.UUID) (GetProductRow, error)
 	// Locked so two concurrent refreshes cannot both rotate the same token.
 	GetRefreshTokenByHashForUpdate(ctx context.Context, tokenHash string) (RefreshToken, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
 	GetVariant(ctx context.Context, id uuid.UUID) (ProductVariant, error)
 	GetVariantByBarcodeForUpdate(ctx context.Context, barcode string) (ProductVariant, error)
+	// One colour with its ledger-derived stock figures and parent product.
+	GetVariantDetail(ctx context.Context, id uuid.UUID) (GetVariantDetailRow, error)
 	// Row lock taken before writing a stock movement, so concurrent sales serialise.
 	GetVariantForUpdate(ctx context.Context, id uuid.UUID) (ProductVariant, error)
 	GetVariantStockSummary(ctx context.Context, variantID uuid.UUID) (VariantStockSummary, error)
@@ -48,7 +50,8 @@ type Querier interface {
 	ListProducts(ctx context.Context, arg ListProductsParams) ([]ListProductsRow, error)
 	ListStockSummaryByProduct(ctx context.Context, productID uuid.UUID) ([]VariantStockSummary, error)
 	ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error)
-	ListVariants(ctx context.Context, arg ListVariantsParams) ([]ProductVariant, error)
+	// Top-level colour search; a barcode scan is ListVariants(barcode=...).
+	ListVariants(ctx context.Context, arg ListVariantsParams) ([]ListVariantsRow, error)
 	// Batch-load colours for a page of products (avoids N+1 in the product list).
 	ListVariantsByProductIDs(ctx context.Context, productIds []uuid.UUID) ([]ProductVariant, error)
 	// Sales-over-time chart: one row per day, zero-filled.
@@ -65,7 +68,7 @@ type Querier interface {
 	SoftDeleteProduct(ctx context.Context, id uuid.UUID) (int64, error)
 	UpdateCategory(ctx context.Context, arg UpdateCategoryParams) (Category, error)
 	// Partial update: NULL params leave the column unchanged.
-	// clear_category / clear_image_url explicitly set those nullable columns to NULL.
+	// clear_* flags explicitly set those nullable columns to NULL.
 	UpdateProduct(ctx context.Context, arg UpdateProductParams) (Product, error)
 	// Partial update: NULL params leave the column unchanged.
 	UpdateUser(ctx context.Context, arg UpdateUserParams) (User, error)

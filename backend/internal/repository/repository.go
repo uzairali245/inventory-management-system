@@ -13,7 +13,10 @@ import (
 )
 
 // SQLSTATE codes we translate.
-const pgUniqueViolation = "23505"
+const (
+	pgUniqueViolation     = "23505"
+	pgForeignKeyViolation = "23503"
+)
 
 func pgCode(err error) (string, string) {
 	var pgErr *pgconn.PgError

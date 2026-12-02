@@ -87,6 +87,254 @@ func (mr *MockAuthServiceMockRecorder) Refresh(ctx, refreshToken any) *gomock.Ca
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockAuthService)(nil).Refresh), ctx, refreshToken)
 }
 
+// MockCatalogService is a mock of CatalogService interface.
+type MockCatalogService struct {
+	ctrl     *gomock.Controller
+	recorder *MockCatalogServiceMockRecorder
+	isgomock struct{}
+}
+
+// MockCatalogServiceMockRecorder is the mock recorder for MockCatalogService.
+type MockCatalogServiceMockRecorder struct {
+	mock *MockCatalogService
+}
+
+// NewMockCatalogService creates a new mock instance.
+func NewMockCatalogService(ctrl *gomock.Controller) *MockCatalogService {
+	mock := &MockCatalogService{ctrl: ctrl}
+	mock.recorder = &MockCatalogServiceMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockCatalogService) EXPECT() *MockCatalogServiceMockRecorder {
+	return m.recorder
+}
+
+// ArchiveProduct mocks base method.
+func (m *MockCatalogService) ArchiveProduct(ctx context.Context, actor domain.Principal, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ArchiveProduct", ctx, actor, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ArchiveProduct indicates an expected call of ArchiveProduct.
+func (mr *MockCatalogServiceMockRecorder) ArchiveProduct(ctx, actor, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ArchiveProduct", reflect.TypeOf((*MockCatalogService)(nil).ArchiveProduct), ctx, actor, id)
+}
+
+// CreateCategory mocks base method.
+func (m *MockCatalogService) CreateCategory(ctx context.Context, actor domain.Principal, name string) (domain.Category, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateCategory", ctx, actor, name)
+	ret0, _ := ret[0].(domain.Category)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCategory indicates an expected call of CreateCategory.
+func (mr *MockCatalogServiceMockRecorder) CreateCategory(ctx, actor, name any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCategory", reflect.TypeOf((*MockCatalogService)(nil).CreateCategory), ctx, actor, name)
+}
+
+// CreateProduct mocks base method.
+func (m *MockCatalogService) CreateProduct(ctx context.Context, actor domain.Principal, in service.CreateProductInput) (domain.Product, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateProduct", ctx, actor, in)
+	ret0, _ := ret[0].(domain.Product)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateProduct indicates an expected call of CreateProduct.
+func (mr *MockCatalogServiceMockRecorder) CreateProduct(ctx, actor, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateProduct", reflect.TypeOf((*MockCatalogService)(nil).CreateProduct), ctx, actor, in)
+}
+
+// CreateVariant mocks base method.
+func (m *MockCatalogService) CreateVariant(ctx context.Context, actor domain.Principal, productID uuid.UUID, in service.CreateVariantInput) (domain.VariantStock, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateVariant", ctx, actor, productID, in)
+	ret0, _ := ret[0].(domain.VariantStock)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateVariant indicates an expected call of CreateVariant.
+func (mr *MockCatalogServiceMockRecorder) CreateVariant(ctx, actor, productID, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVariant", reflect.TypeOf((*MockCatalogService)(nil).CreateVariant), ctx, actor, productID, in)
+}
+
+// DeleteCategory mocks base method.
+func (m *MockCatalogService) DeleteCategory(ctx context.Context, actor domain.Principal, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteCategory", ctx, actor, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteCategory indicates an expected call of DeleteCategory.
+func (mr *MockCatalogServiceMockRecorder) DeleteCategory(ctx, actor, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCategory", reflect.TypeOf((*MockCatalogService)(nil).DeleteCategory), ctx, actor, id)
+}
+
+// DeleteVariant mocks base method.
+func (m *MockCatalogService) DeleteVariant(ctx context.Context, actor domain.Principal, id uuid.UUID) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteVariant", ctx, actor, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteVariant indicates an expected call of DeleteVariant.
+func (mr *MockCatalogServiceMockRecorder) DeleteVariant(ctx, actor, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVariant", reflect.TypeOf((*MockCatalogService)(nil).DeleteVariant), ctx, actor, id)
+}
+
+// GetProduct mocks base method.
+func (m *MockCatalogService) GetProduct(ctx context.Context, id uuid.UUID) (domain.ProductDetail, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetProduct", ctx, id)
+	ret0, _ := ret[0].(domain.ProductDetail)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetProduct indicates an expected call of GetProduct.
+func (mr *MockCatalogServiceMockRecorder) GetProduct(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetProduct", reflect.TypeOf((*MockCatalogService)(nil).GetProduct), ctx, id)
+}
+
+// GetVariant mocks base method.
+func (m *MockCatalogService) GetVariant(ctx context.Context, id uuid.UUID) (domain.VariantStock, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetVariant", ctx, id)
+	ret0, _ := ret[0].(domain.VariantStock)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetVariant indicates an expected call of GetVariant.
+func (mr *MockCatalogServiceMockRecorder) GetVariant(ctx, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVariant", reflect.TypeOf((*MockCatalogService)(nil).GetVariant), ctx, id)
+}
+
+// ListCategories mocks base method.
+func (m *MockCatalogService) ListCategories(ctx context.Context) ([]domain.Category, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListCategories", ctx)
+	ret0, _ := ret[0].([]domain.Category)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListCategories indicates an expected call of ListCategories.
+func (mr *MockCatalogServiceMockRecorder) ListCategories(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCategories", reflect.TypeOf((*MockCatalogService)(nil).ListCategories), ctx)
+}
+
+// ListProducts mocks base method.
+func (m *MockCatalogService) ListProducts(ctx context.Context, f domain.ProductFilter, p domain.Page) ([]domain.ProductListItem, int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListProducts", ctx, f, p)
+	ret0, _ := ret[0].([]domain.ProductListItem)
+	ret1, _ := ret[1].(int)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListProducts indicates an expected call of ListProducts.
+func (mr *MockCatalogServiceMockRecorder) ListProducts(ctx, f, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListProducts", reflect.TypeOf((*MockCatalogService)(nil).ListProducts), ctx, f, p)
+}
+
+// ListVariants mocks base method.
+func (m *MockCatalogService) ListVariants(ctx context.Context, f domain.VariantFilter, p domain.Page) ([]domain.Variant, int, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListVariants", ctx, f, p)
+	ret0, _ := ret[0].([]domain.Variant)
+	ret1, _ := ret[1].(int)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// ListVariants indicates an expected call of ListVariants.
+func (mr *MockCatalogServiceMockRecorder) ListVariants(ctx, f, p any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVariants", reflect.TypeOf((*MockCatalogService)(nil).ListVariants), ctx, f, p)
+}
+
+// ProductVariants mocks base method.
+func (m *MockCatalogService) ProductVariants(ctx context.Context, productID uuid.UUID) ([]domain.VariantStock, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ProductVariants", ctx, productID)
+	ret0, _ := ret[0].([]domain.VariantStock)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ProductVariants indicates an expected call of ProductVariants.
+func (mr *MockCatalogServiceMockRecorder) ProductVariants(ctx, productID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ProductVariants", reflect.TypeOf((*MockCatalogService)(nil).ProductVariants), ctx, productID)
+}
+
+// RenameCategory mocks base method.
+func (m *MockCatalogService) RenameCategory(ctx context.Context, actor domain.Principal, id uuid.UUID, name string) (domain.Category, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RenameCategory", ctx, actor, id, name)
+	ret0, _ := ret[0].(domain.Category)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RenameCategory indicates an expected call of RenameCategory.
+func (mr *MockCatalogServiceMockRecorder) RenameCategory(ctx, actor, id, name any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RenameCategory", reflect.TypeOf((*MockCatalogService)(nil).RenameCategory), ctx, actor, id, name)
+}
+
+// UpdateProduct mocks base method.
+func (m *MockCatalogService) UpdateProduct(ctx context.Context, actor domain.Principal, id uuid.UUID, in service.UpdateProductInput) (domain.Product, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateProduct", ctx, actor, id, in)
+	ret0, _ := ret[0].(domain.Product)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateProduct indicates an expected call of UpdateProduct.
+func (mr *MockCatalogServiceMockRecorder) UpdateProduct(ctx, actor, id, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateProduct", reflect.TypeOf((*MockCatalogService)(nil).UpdateProduct), ctx, actor, id, in)
+}
+
+// UpdateVariant mocks base method.
+func (m *MockCatalogService) UpdateVariant(ctx context.Context, actor domain.Principal, id uuid.UUID, in service.UpdateVariantInput) (domain.VariantStock, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateVariant", ctx, actor, id, in)
+	ret0, _ := ret[0].(domain.VariantStock)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateVariant indicates an expected call of UpdateVariant.
+func (mr *MockCatalogServiceMockRecorder) UpdateVariant(ctx, actor, id, in any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateVariant", reflect.TypeOf((*MockCatalogService)(nil).UpdateVariant), ctx, actor, id, in)
+}
+
 // MockUserService is a mock of UserService interface.
 type MockUserService struct {
 	ctrl     *gomock.Controller

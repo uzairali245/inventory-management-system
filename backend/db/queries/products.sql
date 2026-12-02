@@ -6,17 +6,21 @@ VALUES (@name, @description, sqlc.narg('category_id'), @material, @style, sqlc.n
 RETURNING *;
 
 -- name: GetProduct :one
-SELECT * FROM products WHERE id = @id;
+SELECT p.*, c.name AS category_name
+FROM products p
+LEFT JOIN categories c ON c.id = p.category_id
+WHERE p.id = @id;
 
 -- name: ListProducts :many
 -- Optional filters are NULL when not supplied. sort is whitelisted in the service.
-SELECT p.*,
+SELECT p.*, c.name AS category_name,
        (SELECT count(*) FROM product_variants v WHERE v.product_id = p.id)::int                AS variant_count,
        (SELECT COALESCE(sum(v.quantity_on_hand), 0) FROM product_variants v
          WHERE v.product_id = p.id)::int                                                       AS units_in_stock,
        EXISTS (SELECT 1 FROM product_variants v
                WHERE v.product_id = p.id AND v.quantity_on_hand <= v.reorder_level)            AS has_low_stock
 FROM products p
+LEFT JOIN categories c ON c.id = p.category_id
 WHERE (sqlc.narg('search')::text IS NULL
         OR p.name ILIKE '%' || sqlc.narg('search') || '%'
         OR sqlc.narg('search') <% p.name)  -- trigram word similarity: typo-tolerant
@@ -52,7 +56,7 @@ WHERE (sqlc.narg('search')::text IS NULL
 
 -- name: UpdateProduct :one
 -- Partial update: NULL params leave the column unchanged.
--- clear_category / clear_image_url explicitly set those nullable columns to NULL.
+-- clear_* flags explicitly set those nullable columns to NULL.
 UPDATE products SET
     name        = COALESCE(sqlc.narg('name'), name),
     description = COALESCE(sqlc.narg('description'), description),
@@ -60,8 +64,10 @@ UPDATE products SET
                        ELSE COALESCE(sqlc.narg('category_id'), category_id) END,
     material    = COALESCE(sqlc.narg('material'), material),
     style       = COALESCE(sqlc.narg('style'), style),
-    length_cm   = COALESCE(sqlc.narg('length_cm'), length_cm),
-    width_cm    = COALESCE(sqlc.narg('width_cm'), width_cm),
+    length_cm   = CASE WHEN @clear_length_cm::bool THEN NULL
+                       ELSE COALESCE(sqlc.narg('length_cm'), length_cm) END,
+    width_cm    = CASE WHEN @clear_width_cm::bool THEN NULL
+                       ELSE COALESCE(sqlc.narg('width_cm'), width_cm) END,
     base_price  = COALESCE(sqlc.narg('base_price'), base_price),
     cost_price  = COALESCE(sqlc.narg('cost_price'), cost_price),
     image_url   = CASE WHEN @clear_image_url::bool THEN NULL

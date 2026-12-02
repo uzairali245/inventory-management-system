@@ -19,6 +19,7 @@ type Deps struct {
 	Health      *handler.HealthHandler
 	Auth        *handler.AuthHandler
 	Users       *handler.UserHandler
+	Catalog     *handler.CatalogHandler
 }
 
 // New returns the fully wired root handler.
@@ -50,6 +51,27 @@ func New(d Deps) http.Handler {
 	mux.Handle("GET /api/v1/users/{id}", admin(d.Users.Get))
 	mux.Handle("PATCH /api/v1/users/{id}", admin(d.Users.Update))
 	mux.Handle("DELETE /api/v1/users/{id}", admin(d.Users.Delete))
+
+	// Categories
+	mux.Handle("GET /api/v1/categories", staff(d.Catalog.ListCategories))
+	mux.Handle("POST /api/v1/categories", admin(d.Catalog.CreateCategory))
+	mux.Handle("PATCH /api/v1/categories/{id}", admin(d.Catalog.RenameCategory))
+	mux.Handle("DELETE /api/v1/categories/{id}", admin(d.Catalog.DeleteCategory))
+
+	// Products (hijab designs)
+	mux.Handle("GET /api/v1/products", staff(d.Catalog.ListProducts))
+	mux.Handle("POST /api/v1/products", admin(d.Catalog.CreateProduct))
+	mux.Handle("GET /api/v1/products/{id}", staff(d.Catalog.GetProduct))
+	mux.Handle("PATCH /api/v1/products/{id}", admin(d.Catalog.UpdateProduct))
+	mux.Handle("DELETE /api/v1/products/{id}", admin(d.Catalog.ArchiveProduct))
+
+	// Variants (colours)
+	mux.Handle("GET /api/v1/products/{id}/variants", staff(d.Catalog.ListProductVariants))
+	mux.Handle("POST /api/v1/products/{id}/variants", admin(d.Catalog.CreateVariant))
+	mux.Handle("GET /api/v1/variants", staff(d.Catalog.ListVariants))
+	mux.Handle("GET /api/v1/variants/{id}", staff(d.Catalog.GetVariant))
+	mux.Handle("PATCH /api/v1/variants/{id}", admin(d.Catalog.UpdateVariant))
+	mux.Handle("DELETE /api/v1/variants/{id}", admin(d.Catalog.DeleteVariant))
 
 	return httpx.Chain(jsonFallback(mux),
 		middleware.RequestID,

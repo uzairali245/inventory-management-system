@@ -14,7 +14,13 @@ SELECT * FROM product_variants WHERE id = @id FOR UPDATE;
 SELECT * FROM product_variants WHERE barcode = @barcode FOR UPDATE;
 
 -- name: ListVariants :many
-SELECT * FROM product_variants v
+-- Top-level colour search; a barcode scan is ListVariants(barcode=...).
+SELECT v.*,
+       p.name                                   AS product_name,
+       p.is_active                              AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
 WHERE (sqlc.narg('product_id')::uuid IS NULL OR v.product_id = sqlc.narg('product_id'))
   AND (sqlc.narg('barcode')::text    IS NULL OR v.barcode    = sqlc.narg('barcode'))
   AND (sqlc.narg('sku')::text        IS NULL OR v.sku        = sqlc.narg('sku'))
@@ -61,3 +67,12 @@ RETURNING *;
 -- name: DeleteVariant :execrows
 -- Fails with a FK violation if the colour has stock history (ledger is kept).
 DELETE FROM product_variants WHERE id = @id;
+
+-- name: GetVariantDetail :one
+-- One colour with its ledger-derived stock figures and parent product.
+SELECT s.*, p.name AS product_name, p.is_active AS product_is_active,
+       v.price_override, v.created_at, v.updated_at
+FROM variant_stock_summary s
+JOIN product_variants v ON v.id = s.variant_id
+JOIN products p         ON p.id = s.product_id
+WHERE s.variant_id = @id;

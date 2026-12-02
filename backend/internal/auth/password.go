@@ -8,12 +8,14 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"sync"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-// BcryptCost is the work factor for password hashes.
-const BcryptCost = 12
+// BcryptCost is the work factor for new password hashes. Test suites lower it
+// (bcrypt.MinCost) to stay fast; production always uses the default.
+var BcryptCost = 12
 
 // HashPassword returns a bcrypt hash of password.
 func HashPassword(password string) (string, error) {
@@ -31,11 +33,15 @@ func CheckPassword(hash, password string) bool {
 
 // dummyHash is compared against when a login email does not exist, so unknown
 // emails take as long as wrong passwords (no user enumeration via timing).
-var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("timing-equaliser"), BcryptCost)
+// Built on first use, at the configured cost.
+var dummyHash = sync.OnceValue(func() []byte {
+	h, _ := bcrypt.GenerateFromPassword([]byte("timing-equaliser"), BcryptCost)
+	return h
+})
 
 // BurnPasswordCheck spends the same time as CheckPassword and always fails.
 func BurnPasswordCheck(password string) {
-	_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(password))
+	_ = bcrypt.CompareHashAndPassword(dummyHash(), []byte(password))
 }
 
 // NewRefreshToken returns a random opaque token for the client and its SHA-256

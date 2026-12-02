@@ -32,6 +32,27 @@ type SessionRepository interface {
 	RevokeAllForUser(ctx context.Context, userID uuid.UUID) error
 }
 
+// CatalogRepository persists categories, products and colour variants.
+type CatalogRepository interface {
+	ListCategories(ctx context.Context) ([]domain.Category, error)
+	CreateCategory(ctx context.Context, name string) (domain.Category, error)
+	RenameCategory(ctx context.Context, id uuid.UUID, name string) (domain.Category, error)
+	DeleteCategory(ctx context.Context, id uuid.UUID) error
+
+	CreateProduct(ctx context.Context, p domain.Product) (domain.Product, error)
+	GetProduct(ctx context.Context, id uuid.UUID) (domain.Product, error)
+	ListProducts(ctx context.Context, f domain.ProductFilter, p domain.Page) ([]domain.ProductListItem, int, error)
+	UpdateProduct(ctx context.Context, id uuid.UUID, u repository.ProductUpdate) (domain.Product, error)
+	ArchiveProduct(ctx context.Context, id uuid.UUID) error
+	ProductStock(ctx context.Context, productID uuid.UUID) ([]domain.VariantStock, error)
+
+	CreateVariant(ctx context.Context, v domain.Variant) (domain.Variant, error)
+	GetVariantStock(ctx context.Context, id uuid.UUID) (domain.VariantStock, error)
+	ListVariants(ctx context.Context, f domain.VariantFilter, p domain.Page) ([]domain.Variant, int, error)
+	UpdateVariant(ctx context.Context, id uuid.UUID, u repository.VariantUpdate) (domain.Variant, error)
+	DeleteVariant(ctx context.Context, id uuid.UUID) error
+}
+
 // TokenIssuer issues access tokens.
 type TokenIssuer interface {
 	Issue(userID uuid.UUID, role domain.Role) (string, time.Time, error)

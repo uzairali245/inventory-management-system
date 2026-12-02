@@ -18,6 +18,27 @@ type AuthService interface {
 	Logout(ctx context.Context, refreshToken string) error
 }
 
+// CatalogService is implemented by *service.CatalogService.
+type CatalogService interface {
+	ListCategories(ctx context.Context) ([]domain.Category, error)
+	CreateCategory(ctx context.Context, actor domain.Principal, name string) (domain.Category, error)
+	RenameCategory(ctx context.Context, actor domain.Principal, id uuid.UUID, name string) (domain.Category, error)
+	DeleteCategory(ctx context.Context, actor domain.Principal, id uuid.UUID) error
+
+	ListProducts(ctx context.Context, f domain.ProductFilter, p domain.Page) ([]domain.ProductListItem, int, error)
+	GetProduct(ctx context.Context, id uuid.UUID) (domain.ProductDetail, error)
+	CreateProduct(ctx context.Context, actor domain.Principal, in service.CreateProductInput) (domain.Product, error)
+	UpdateProduct(ctx context.Context, actor domain.Principal, id uuid.UUID, in service.UpdateProductInput) (domain.Product, error)
+	ArchiveProduct(ctx context.Context, actor domain.Principal, id uuid.UUID) error
+
+	ProductVariants(ctx context.Context, productID uuid.UUID) ([]domain.VariantStock, error)
+	CreateVariant(ctx context.Context, actor domain.Principal, productID uuid.UUID, in service.CreateVariantInput) (domain.VariantStock, error)
+	GetVariant(ctx context.Context, id uuid.UUID) (domain.VariantStock, error)
+	ListVariants(ctx context.Context, f domain.VariantFilter, p domain.Page) ([]domain.Variant, int, error)
+	UpdateVariant(ctx context.Context, actor domain.Principal, id uuid.UUID, in service.UpdateVariantInput) (domain.VariantStock, error)
+	DeleteVariant(ctx context.Context, actor domain.Principal, id uuid.UUID) error
+}
+
 // UserService is implemented by *service.UserService.
 type UserService interface {
 	Get(ctx context.Context, id uuid.UUID) (domain.User, error)

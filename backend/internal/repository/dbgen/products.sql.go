@@ -105,12 +105,33 @@ func (q *Queries) CreateProduct(ctx context.Context, arg CreateProductParams) (P
 }
 
 const getProduct = `-- name: GetProduct :one
-SELECT id, name, description, category_id, material, style, length_cm, width_cm, base_price, cost_price, image_url, is_active, created_at, updated_at FROM products WHERE id = $1
+SELECT p.id, p.name, p.description, p.category_id, p.material, p.style, p.length_cm, p.width_cm, p.base_price, p.cost_price, p.image_url, p.is_active, p.created_at, p.updated_at, c.name AS category_name
+FROM products p
+LEFT JOIN categories c ON c.id = p.category_id
+WHERE p.id = $1
 `
 
-func (q *Queries) GetProduct(ctx context.Context, id uuid.UUID) (Product, error) {
+type GetProductRow struct {
+	ID           uuid.UUID       `json:"id"`
+	Name         string          `json:"name"`
+	Description  string          `json:"description"`
+	CategoryID   *uuid.UUID      `json:"category_id"`
+	Material     string          `json:"material"`
+	Style        string          `json:"style"`
+	LengthCm     *int32          `json:"length_cm"`
+	WidthCm      *int32          `json:"width_cm"`
+	BasePrice    decimal.Decimal `json:"base_price"`
+	CostPrice    decimal.Decimal `json:"cost_price"`
+	ImageUrl     *string         `json:"image_url"`
+	IsActive     bool            `json:"is_active"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
+	CategoryName *string         `json:"category_name"`
+}
+
+func (q *Queries) GetProduct(ctx context.Context, id uuid.UUID) (GetProductRow, error) {
 	row := q.db.QueryRow(ctx, getProduct, id)
-	var i Product
+	var i GetProductRow
 	err := row.Scan(
 		&i.ID,
 		&i.Name,
@@ -126,18 +147,20 @@ func (q *Queries) GetProduct(ctx context.Context, id uuid.UUID) (Product, error)
 		&i.IsActive,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.CategoryName,
 	)
 	return i, err
 }
 
 const listProducts = `-- name: ListProducts :many
-SELECT p.id, p.name, p.description, p.category_id, p.material, p.style, p.length_cm, p.width_cm, p.base_price, p.cost_price, p.image_url, p.is_active, p.created_at, p.updated_at,
+SELECT p.id, p.name, p.description, p.category_id, p.material, p.style, p.length_cm, p.width_cm, p.base_price, p.cost_price, p.image_url, p.is_active, p.created_at, p.updated_at, c.name AS category_name,
        (SELECT count(*) FROM product_variants v WHERE v.product_id = p.id)::int                AS variant_count,
        (SELECT COALESCE(sum(v.quantity_on_hand), 0) FROM product_variants v
          WHERE v.product_id = p.id)::int                                                       AS units_in_stock,
        EXISTS (SELECT 1 FROM product_variants v
                WHERE v.product_id = p.id AND v.quantity_on_hand <= v.reorder_level)            AS has_low_stock
 FROM products p
+LEFT JOIN categories c ON c.id = p.category_id
 WHERE ($1::text IS NULL
         OR p.name ILIKE '%' || $1 || '%'
         OR $1 <% p.name)  -- trigram word similarity: typo-tolerant
@@ -186,6 +209,7 @@ type ListProductsRow struct {
 	IsActive     bool            `json:"is_active"`
 	CreatedAt    time.Time       `json:"created_at"`
 	UpdatedAt    time.Time       `json:"updated_at"`
+	CategoryName *string         `json:"category_name"`
 	VariantCount int32           `json:"variant_count"`
 	UnitsInStock int32           `json:"units_in_stock"`
 	HasLowStock  bool            `json:"has_low_stock"`
@@ -226,6 +250,7 @@ func (q *Queries) ListProducts(ctx context.Context, arg ListProductsParams) ([]L
 			&i.IsActive,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.CategoryName,
 			&i.VariantCount,
 			&i.UnitsInStock,
 			&i.HasLowStock,
@@ -260,14 +285,16 @@ UPDATE products SET
                        ELSE COALESCE($4, category_id) END,
     material    = COALESCE($5, material),
     style       = COALESCE($6, style),
-    length_cm   = COALESCE($7, length_cm),
-    width_cm    = COALESCE($8, width_cm),
-    base_price  = COALESCE($9, base_price),
-    cost_price  = COALESCE($10, cost_price),
-    image_url   = CASE WHEN $11::bool THEN NULL
-                       ELSE COALESCE($12, image_url) END,
-    is_active   = COALESCE($13, is_active)
-WHERE id = $14
+    length_cm   = CASE WHEN $7::bool THEN NULL
+                       ELSE COALESCE($8, length_cm) END,
+    width_cm    = CASE WHEN $9::bool THEN NULL
+                       ELSE COALESCE($10, width_cm) END,
+    base_price  = COALESCE($11, base_price),
+    cost_price  = COALESCE($12, cost_price),
+    image_url   = CASE WHEN $13::bool THEN NULL
+                       ELSE COALESCE($14, image_url) END,
+    is_active   = COALESCE($15, is_active)
+WHERE id = $16
 RETURNING id, name, description, category_id, material, style, length_cm, width_cm, base_price, cost_price, image_url, is_active, created_at, updated_at
 `
 
@@ -278,7 +305,9 @@ type UpdateProductParams struct {
 	CategoryID    *uuid.UUID          `json:"category_id"`
 	Material      *string             `json:"material"`
 	Style         *string             `json:"style"`
+	ClearLengthCm bool                `json:"clear_length_cm"`
 	LengthCm      *int32              `json:"length_cm"`
+	ClearWidthCm  bool                `json:"clear_width_cm"`
 	WidthCm       *int32              `json:"width_cm"`
 	BasePrice     decimal.NullDecimal `json:"base_price"`
 	CostPrice     decimal.NullDecimal `json:"cost_price"`
@@ -289,7 +318,7 @@ type UpdateProductParams struct {
 }
 
 // Partial update: NULL params leave the column unchanged.
-// clear_category / clear_image_url explicitly set those nullable columns to NULL.
+// clear_* flags explicitly set those nullable columns to NULL.
 func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (Product, error) {
 	row := q.db.QueryRow(ctx, updateProduct,
 		arg.Name,
@@ -298,7 +327,9 @@ func (q *Queries) UpdateProduct(ctx context.Context, arg UpdateProductParams) (P
 		arg.CategoryID,
 		arg.Material,
 		arg.Style,
+		arg.ClearLengthCm,
 		arg.LengthCm,
+		arg.ClearWidthCm,
 		arg.WidthCm,
 		arg.BasePrice,
 		arg.CostPrice,

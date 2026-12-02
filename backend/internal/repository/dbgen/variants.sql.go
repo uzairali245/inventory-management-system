@@ -7,6 +7,7 @@ package dbgen
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
@@ -177,6 +178,73 @@ func (q *Queries) GetVariantByBarcodeForUpdate(ctx context.Context, barcode stri
 	return i, err
 }
 
+const getVariantDetail = `-- name: GetVariantDetail :one
+SELECT s.variant_id, s.product_id, s.colour_name, s.colour_hex, s.sku, s.barcode, s.unit_price, s.units_left, s.reorder_level, s.is_low_stock, s.units_received, s.units_sold_gross, s.units_returned, s.units_sold, s.units_damaged, s.units_adjusted, s.revenue, s.stock_value, p.name AS product_name, p.is_active AS product_is_active,
+       v.price_override, v.created_at, v.updated_at
+FROM variant_stock_summary s
+JOIN product_variants v ON v.id = s.variant_id
+JOIN products p         ON p.id = s.product_id
+WHERE s.variant_id = $1
+`
+
+type GetVariantDetailRow struct {
+	VariantID       uuid.UUID           `json:"variant_id"`
+	ProductID       uuid.UUID           `json:"product_id"`
+	ColourName      string              `json:"colour_name"`
+	ColourHex       string              `json:"colour_hex"`
+	Sku             string              `json:"sku"`
+	Barcode         string              `json:"barcode"`
+	UnitPrice       decimal.Decimal     `json:"unit_price"`
+	UnitsLeft       int32               `json:"units_left"`
+	ReorderLevel    int32               `json:"reorder_level"`
+	IsLowStock      bool                `json:"is_low_stock"`
+	UnitsReceived   int32               `json:"units_received"`
+	UnitsSoldGross  int32               `json:"units_sold_gross"`
+	UnitsReturned   int32               `json:"units_returned"`
+	UnitsSold       int32               `json:"units_sold"`
+	UnitsDamaged    int32               `json:"units_damaged"`
+	UnitsAdjusted   int32               `json:"units_adjusted"`
+	Revenue         decimal.Decimal     `json:"revenue"`
+	StockValue      decimal.Decimal     `json:"stock_value"`
+	ProductName     string              `json:"product_name"`
+	ProductIsActive bool                `json:"product_is_active"`
+	PriceOverride   decimal.NullDecimal `json:"price_override"`
+	CreatedAt       time.Time           `json:"created_at"`
+	UpdatedAt       time.Time           `json:"updated_at"`
+}
+
+// One colour with its ledger-derived stock figures and parent product.
+func (q *Queries) GetVariantDetail(ctx context.Context, id uuid.UUID) (GetVariantDetailRow, error) {
+	row := q.db.QueryRow(ctx, getVariantDetail, id)
+	var i GetVariantDetailRow
+	err := row.Scan(
+		&i.VariantID,
+		&i.ProductID,
+		&i.ColourName,
+		&i.ColourHex,
+		&i.Sku,
+		&i.Barcode,
+		&i.UnitPrice,
+		&i.UnitsLeft,
+		&i.ReorderLevel,
+		&i.IsLowStock,
+		&i.UnitsReceived,
+		&i.UnitsSoldGross,
+		&i.UnitsReturned,
+		&i.UnitsSold,
+		&i.UnitsDamaged,
+		&i.UnitsAdjusted,
+		&i.Revenue,
+		&i.StockValue,
+		&i.ProductName,
+		&i.ProductIsActive,
+		&i.PriceOverride,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getVariantForUpdate = `-- name: GetVariantForUpdate :one
 SELECT id, product_id, colour_name, colour_hex, sku, barcode, price_override, quantity_on_hand, reorder_level, created_at, updated_at FROM product_variants WHERE id = $1 FOR UPDATE
 `
@@ -202,7 +270,12 @@ func (q *Queries) GetVariantForUpdate(ctx context.Context, id uuid.UUID) (Produc
 }
 
 const listVariants = `-- name: ListVariants :many
-SELECT id, product_id, colour_name, colour_hex, sku, barcode, price_override, quantity_on_hand, reorder_level, created_at, updated_at FROM product_variants v
+SELECT v.id, v.product_id, v.colour_name, v.colour_hex, v.sku, v.barcode, v.price_override, v.quantity_on_hand, v.reorder_level, v.created_at, v.updated_at,
+       p.name                                   AS product_name,
+       p.is_active                              AS product_is_active,
+       COALESCE(v.price_override, p.base_price) AS unit_price
+FROM product_variants v
+JOIN products p ON p.id = v.product_id
 WHERE ($1::uuid IS NULL OR v.product_id = $1)
   AND ($2::text    IS NULL OR v.barcode    = $2)
   AND ($3::text        IS NULL OR v.sku        = $3)
@@ -222,7 +295,25 @@ type ListVariantsParams struct {
 	Lim          int32      `json:"lim"`
 }
 
-func (q *Queries) ListVariants(ctx context.Context, arg ListVariantsParams) ([]ProductVariant, error) {
+type ListVariantsRow struct {
+	ID              uuid.UUID           `json:"id"`
+	ProductID       uuid.UUID           `json:"product_id"`
+	ColourName      string              `json:"colour_name"`
+	ColourHex       string              `json:"colour_hex"`
+	Sku             string              `json:"sku"`
+	Barcode         string              `json:"barcode"`
+	PriceOverride   decimal.NullDecimal `json:"price_override"`
+	QuantityOnHand  int32               `json:"quantity_on_hand"`
+	ReorderLevel    int32               `json:"reorder_level"`
+	CreatedAt       time.Time           `json:"created_at"`
+	UpdatedAt       time.Time           `json:"updated_at"`
+	ProductName     string              `json:"product_name"`
+	ProductIsActive bool                `json:"product_is_active"`
+	UnitPrice       decimal.Decimal     `json:"unit_price"`
+}
+
+// Top-level colour search; a barcode scan is ListVariants(barcode=...).
+func (q *Queries) ListVariants(ctx context.Context, arg ListVariantsParams) ([]ListVariantsRow, error) {
 	rows, err := q.db.Query(ctx, listVariants,
 		arg.ProductID,
 		arg.Barcode,
@@ -236,9 +327,9 @@ func (q *Queries) ListVariants(ctx context.Context, arg ListVariantsParams) ([]P
 		return nil, err
 	}
 	defer rows.Close()
-	items := []ProductVariant{}
+	items := []ListVariantsRow{}
 	for rows.Next() {
-		var i ProductVariant
+		var i ListVariantsRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.ProductID,
@@ -251,6 +342,9 @@ func (q *Queries) ListVariants(ctx context.Context, arg ListVariantsParams) ([]P
 			&i.ReorderLevel,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.ProductName,
+			&i.ProductIsActive,
+			&i.UnitPrice,
 		); err != nil {
 			return nil, err
 		}

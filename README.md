@@ -62,6 +62,23 @@ Base path: `/api/v1`. Responses use `{"data": ...}`; errors use `{"error": {"cod
 
 Send the access token as `Authorization: Bearer <token>`.
 
+### Catalogue
+
+Reads are open to any logged-in user; writes are admin-only. Money is a string with two decimals (`"12.99"`). Cost price and stock value are only shown to admins.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET, POST | `/categories` | |
+| PATCH, DELETE | `/categories/{id}` | Deleting a category leaves its products uncategorised. |
+| GET | `/products` | `?search=` (typo-tolerant), `material`, `style`, `category_id`, `low_stock=true`, `status=active\|archived\|all`, `sort=name\|-name\|created_at\|-created_at\|base_price\|-base_price`, `page`, `limit`. Each row includes its colour swatches. |
+| POST | `/products` | |
+| GET | `/products/{id}` | Includes every colour's received / sold / returned / damaged / left and revenue. |
+| PATCH | `/products/{id}` | Partial update; `null` clears `category_id`, `length_cm`, `width_cm`, `image_url`. `{"is_active": true}` restores an archived product. |
+| DELETE | `/products/{id}` | Archives (soft delete). |
+| GET, POST | `/products/{id}/variants` | A product's colours. Omit `barcode` to generate an in-store EAN-13 (`200…`); 13-digit barcodes must have a valid check digit. |
+| GET | `/variants` | `?barcode=` (scan lookup), `sku`, `colour`, `product_id`, `low_stock=true`. |
+| GET, PATCH, DELETE | `/variants/{id}` | `null` clears `price_override`. A colour with stock history can't be deleted (409 `variant_has_history`). |
+
 ```bash
 curl -s -c cookies.txt -X POST localhost:8080/api/v1/sessions \
   -H 'Content-Type: application/json' \
