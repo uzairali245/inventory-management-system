@@ -421,6 +421,90 @@ func (mr *MockStockServiceMockRecorder) VariantMovements(ctx, variantID, p any) 
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VariantMovements", reflect.TypeOf((*MockStockService)(nil).VariantMovements), ctx, variantID, p)
 }
 
+// MockReportService is a mock of ReportService interface.
+type MockReportService struct {
+	ctrl     *gomock.Controller
+	recorder *MockReportServiceMockRecorder
+	isgomock struct{}
+}
+
+// MockReportServiceMockRecorder is the mock recorder for MockReportService.
+type MockReportServiceMockRecorder struct {
+	mock *MockReportService
+}
+
+// NewMockReportService creates a new mock instance.
+func NewMockReportService(ctrl *gomock.Controller) *MockReportService {
+	mock := &MockReportService{ctrl: ctrl}
+	mock.recorder = &MockReportServiceMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockReportService) EXPECT() *MockReportServiceMockRecorder {
+	return m.recorder
+}
+
+// DailySales mocks base method.
+func (m *MockReportService) DailySales(ctx context.Context, period domain.Period) ([]domain.DailySales, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DailySales", ctx, period)
+	ret0, _ := ret[0].([]domain.DailySales)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DailySales indicates an expected call of DailySales.
+func (mr *MockReportServiceMockRecorder) DailySales(ctx, period any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DailySales", reflect.TypeOf((*MockReportService)(nil).DailySales), ctx, period)
+}
+
+// LowStock mocks base method.
+func (m *MockReportService) LowStock(ctx context.Context) ([]domain.LowStockItem, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LowStock", ctx)
+	ret0, _ := ret[0].([]domain.LowStockItem)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// LowStock indicates an expected call of LowStock.
+func (mr *MockReportServiceMockRecorder) LowStock(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LowStock", reflect.TypeOf((*MockReportService)(nil).LowStock), ctx)
+}
+
+// Summary mocks base method.
+func (m *MockReportService) Summary(ctx context.Context) (domain.Summary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Summary", ctx)
+	ret0, _ := ret[0].(domain.Summary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Summary indicates an expected call of Summary.
+func (mr *MockReportServiceMockRecorder) Summary(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Summary", reflect.TypeOf((*MockReportService)(nil).Summary), ctx)
+}
+
+// TopSellers mocks base method.
+func (m *MockReportService) TopSellers(ctx context.Context, period domain.Period, groupBy domain.GroupBy, limit int) ([]domain.TopSeller, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TopSellers", ctx, period, groupBy, limit)
+	ret0, _ := ret[0].([]domain.TopSeller)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// TopSellers indicates an expected call of TopSellers.
+func (mr *MockReportServiceMockRecorder) TopSellers(ctx, period, groupBy, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TopSellers", reflect.TypeOf((*MockReportService)(nil).TopSellers), ctx, period, groupBy, limit)
+}
+
 // MockUserService is a mock of UserService interface.
 type MockUserService struct {
 	ctrl     *gomock.Controller

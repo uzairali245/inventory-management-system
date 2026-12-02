@@ -47,6 +47,14 @@ type StockService interface {
 	VariantMovements(ctx context.Context, variantID uuid.UUID, p domain.Page) ([]domain.Movement, int, error)
 }
 
+// ReportService is implemented by *service.ReportService.
+type ReportService interface {
+	Summary(ctx context.Context) (domain.Summary, error)
+	LowStock(ctx context.Context) ([]domain.LowStockItem, error)
+	TopSellers(ctx context.Context, period domain.Period, groupBy domain.GroupBy, limit int) ([]domain.TopSeller, error)
+	DailySales(ctx context.Context, period domain.Period) ([]domain.DailySales, error)
+}
+
 // UserService is implemented by *service.UserService.
 type UserService interface {
 	Get(ctx context.Context, id uuid.UUID) (domain.User, error)

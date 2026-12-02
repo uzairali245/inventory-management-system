@@ -21,6 +21,7 @@ type Deps struct {
 	Users       *handler.UserHandler
 	Catalog     *handler.CatalogHandler
 	Stock       *handler.StockHandler
+	Reports     *handler.ReportHandler
 }
 
 // New returns the fully wired root handler.
@@ -81,6 +82,12 @@ func New(d Deps) http.Handler {
 	mux.Handle("POST /api/v1/movements", staff(d.Stock.CreateMovement))
 	mux.Handle("GET /api/v1/movements", staff(d.Stock.ListMovements))
 	mux.Handle("GET /api/v1/movements/{id}", staff(d.Stock.GetMovement))
+
+	// Reports (read-only)
+	mux.Handle("GET /api/v1/reports/summary", staff(d.Reports.Summary))
+	mux.Handle("GET /api/v1/reports/low-stock", staff(d.Reports.LowStock))
+	mux.Handle("GET /api/v1/reports/top-sellers", staff(d.Reports.TopSellers))
+	mux.Handle("GET /api/v1/reports/sales-by-day", staff(d.Reports.SalesByDay))
 
 	return httpx.Chain(jsonFallback(mux),
 		middleware.RequestID,

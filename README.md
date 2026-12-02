@@ -53,6 +53,17 @@ Scan and sell: `POST /movements {"barcode": "5012345000015", "type": "sale", "qu
 
 Each movement locks its colour's row for the duration of the transaction, so simultaneous sales queue up and can't oversell. A sale larger than the stock on hand returns `409 insufficient_stock` with `available` and `requested`. A return larger than the units sold returns `409 return_exceeds_sales`.
 
+### Reports
+
+Read-only; any logged-in user. Units sold and revenue are net of returns.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/reports/summary` | Colours, units in stock, retail value, low-stock and out-of-stock counts (active products), units sold and revenue over the last 7 and 30 days. `stock_value` (at cost) is admin-only. |
+| GET | `/reports/low-stock` | Colours at or below their reorder level, most urgent first, with reorder advice: `avg_daily_sales` (last 30 days), `days_of_cover` (units left ÷ daily sales; `null` if nothing sold) and `suggested_order_qty` (30 days of demand + reorder level − units left, minimum 1). |
+| GET | `/reports/top-sellers` | `?period=7d\|30d\|90d\|365d` (default 30d), `group_by=product\|colour` (default product), `limit` (1–50, default 10). |
+| GET | `/reports/sales-by-day` | `?period=` as above. One zero-filled row per UTC day, ending today, for the sales chart. |
+
 ## Data model
 
 - **products**: a hijab design (material, style, size, base and cost price)

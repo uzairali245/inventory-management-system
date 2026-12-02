@@ -57,6 +57,7 @@ func run() error {
 	userSvc := service.NewUserService(users, sessions)
 	catalogSvc := service.NewCatalogService(repository.NewCatalogRepo(pool))
 	stockSvc := service.NewStockService(repository.NewStockRepo(pool))
+	reportSvc := service.NewReportService(repository.NewReportRepo(pool))
 
 	srv := &http.Server{
 		Addr: cfg.Addr(),
@@ -69,6 +70,7 @@ func run() error {
 			Users:       handler.NewUserHandler(userSvc),
 			Catalog:     handler.NewCatalogHandler(catalogSvc),
 			Stock:       handler.NewStockHandler(stockSvc),
+			Reports:     handler.NewReportHandler(reportSvc),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,

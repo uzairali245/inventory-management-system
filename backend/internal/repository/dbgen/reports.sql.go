@@ -87,15 +87,23 @@ func (q *Queries) ListStockSummaryByProduct(ctx context.Context, productID uuid.
 }
 
 const reportDailySales = `-- name: ReportDailySales :many
-SELECT d::date AS day,
-       COALESCE(-sum(m.quantity), 0)::int                       AS units_sold,
-       COALESCE(sum(-m.quantity * m.unit_price), 0)::numeric(12,2) AS revenue
-FROM generate_series(date_trunc('day', $1::timestamptz), date_trunc('day', now()), interval '1 day') AS d
-LEFT JOIN stock_movements m
-       ON m.type IN ('sale', 'return')
-      AND m.created_at >= d AND m.created_at < d + interval '1 day'
-GROUP BY d
-ORDER BY d
+WITH daily AS (
+    SELECT date_trunc('day', created_at AT TIME ZONE 'UTC') AS day,
+           -sum(quantity)               AS units_sold,
+           sum(-quantity * unit_price)  AS revenue
+    FROM stock_movements
+    WHERE type IN ('sale', 'return')
+      AND created_at >= date_trunc('day', ($1::timestamptz) AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+    GROUP BY 1
+)
+SELECT cal.day::date                              AS day,
+       COALESCE(daily.units_sold, 0)::int         AS units_sold,
+       COALESCE(daily.revenue, 0)::numeric(12,2)  AS revenue
+FROM generate_series(date_trunc('day', ($1::timestamptz) AT TIME ZONE 'UTC'),
+                     date_trunc('day', now() AT TIME ZONE 'UTC'),
+                     interval '1 day') AS cal(day)
+LEFT JOIN daily ON daily.day = cal.day
+ORDER BY cal.day
 `
 
 type ReportDailySalesRow struct {
@@ -104,7 +112,8 @@ type ReportDailySalesRow struct {
 	Revenue   decimal.Decimal `json:"revenue"`
 }
 
-// Sales-over-time chart: one row per day, zero-filled.
+// Sales-over-time chart: one row per UTC day from @since's day to today,
+// zero-filled. Sales are aggregated once, then joined to the calendar.
 func (q *Queries) ReportDailySales(ctx context.Context, since time.Time) ([]ReportDailySalesRow, error) {
 	rows, err := q.db.Query(ctx, reportDailySales, since)
 	if err != nil {
@@ -126,35 +135,36 @@ func (q *Queries) ReportDailySales(ctx context.Context, since time.Time) ([]Repo
 }
 
 const reportLowStock = `-- name: ReportLowStock :many
-SELECT s.variant_id, s.product_id, s.colour_name, s.colour_hex, s.sku, s.barcode, s.unit_price, s.units_left, s.reorder_level, s.is_low_stock, s.units_received, s.units_sold_gross, s.units_returned, s.units_sold, s.units_damaged, s.units_adjusted, s.revenue, s.stock_value, p.name AS product_name
+SELECT s.variant_id, s.product_id, p.name AS product_name, s.colour_name, s.colour_hex,
+       s.sku, s.barcode, s.units_left, s.reorder_level,
+       COALESCE(recent.units_sold, 0)::int AS units_sold_30d
 FROM variant_stock_summary s
 JOIN products p ON p.id = s.product_id
+LEFT JOIN (
+    SELECT variant_id, -sum(quantity) AS units_sold
+    FROM stock_movements
+    WHERE type IN ('sale', 'return') AND created_at >= now() - interval '30 days'
+    GROUP BY variant_id
+) recent ON recent.variant_id = s.variant_id
 WHERE s.is_low_stock AND p.is_active
 ORDER BY (s.units_left::float / GREATEST(s.reorder_level, 1)), s.sku
 `
 
 type ReportLowStockRow struct {
-	VariantID      uuid.UUID       `json:"variant_id"`
-	ProductID      uuid.UUID       `json:"product_id"`
-	ColourName     string          `json:"colour_name"`
-	ColourHex      string          `json:"colour_hex"`
-	Sku            string          `json:"sku"`
-	Barcode        string          `json:"barcode"`
-	UnitPrice      decimal.Decimal `json:"unit_price"`
-	UnitsLeft      int32           `json:"units_left"`
-	ReorderLevel   int32           `json:"reorder_level"`
-	IsLowStock     bool            `json:"is_low_stock"`
-	UnitsReceived  int32           `json:"units_received"`
-	UnitsSoldGross int32           `json:"units_sold_gross"`
-	UnitsReturned  int32           `json:"units_returned"`
-	UnitsSold      int32           `json:"units_sold"`
-	UnitsDamaged   int32           `json:"units_damaged"`
-	UnitsAdjusted  int32           `json:"units_adjusted"`
-	Revenue        decimal.Decimal `json:"revenue"`
-	StockValue     decimal.Decimal `json:"stock_value"`
-	ProductName    string          `json:"product_name"`
+	VariantID    uuid.UUID `json:"variant_id"`
+	ProductID    uuid.UUID `json:"product_id"`
+	ProductName  string    `json:"product_name"`
+	ColourName   string    `json:"colour_name"`
+	ColourHex    string    `json:"colour_hex"`
+	Sku          string    `json:"sku"`
+	Barcode      string    `json:"barcode"`
+	UnitsLeft    int32     `json:"units_left"`
+	ReorderLevel int32     `json:"reorder_level"`
+	UnitsSold30d int32     `json:"units_sold_30d"`
 }
 
+// Colours at or below their reorder level (active products only), most
+// urgent first, with net units sold in the last 30 days for reorder maths.
 func (q *Queries) ReportLowStock(ctx context.Context) ([]ReportLowStockRow, error) {
 	rows, err := q.db.Query(ctx, reportLowStock)
 	if err != nil {
@@ -167,23 +177,14 @@ func (q *Queries) ReportLowStock(ctx context.Context) ([]ReportLowStockRow, erro
 		if err := rows.Scan(
 			&i.VariantID,
 			&i.ProductID,
+			&i.ProductName,
 			&i.ColourName,
 			&i.ColourHex,
 			&i.Sku,
 			&i.Barcode,
-			&i.UnitPrice,
 			&i.UnitsLeft,
 			&i.ReorderLevel,
-			&i.IsLowStock,
-			&i.UnitsReceived,
-			&i.UnitsSoldGross,
-			&i.UnitsReturned,
-			&i.UnitsSold,
-			&i.UnitsDamaged,
-			&i.UnitsAdjusted,
-			&i.Revenue,
-			&i.StockValue,
-			&i.ProductName,
+			&i.UnitsSold30d,
 		); err != nil {
 			return nil, err
 		}
@@ -196,33 +197,45 @@ func (q *Queries) ReportLowStock(ctx context.Context) ([]ReportLowStockRow, erro
 }
 
 const reportSummary = `-- name: ReportSummary :one
-SELECT
-    (SELECT count(*) FROM product_variants)::int                                   AS sku_count,
-    (SELECT COALESCE(sum(quantity_on_hand), 0) FROM product_variants)::int         AS units_in_stock,
-    (SELECT COALESCE(sum(v.quantity_on_hand * p.cost_price), 0)
-       FROM product_variants v JOIN products p ON p.id = v.product_id)::numeric(12,2) AS stock_value,
-    (SELECT count(*) FROM product_variants
-      WHERE quantity_on_hand <= reorder_level)::int                                 AS low_stock_count,
-    COALESCE(-sum(quantity) FILTER (WHERE created_at >= now() - interval '7 days'), 0)::int  AS units_sold_7d,
-    COALESCE(-sum(quantity) FILTER (WHERE created_at >= now() - interval '30 days'), 0)::int AS units_sold_30d,
-    COALESCE(sum(-quantity * unit_price) FILTER (WHERE created_at >= now() - interval '7 days'), 0)::numeric(12,2)  AS revenue_7d,
-    COALESCE(sum(-quantity * unit_price) FILTER (WHERE created_at >= now() - interval '30 days'), 0)::numeric(12,2) AS revenue_30d
-FROM stock_movements
-WHERE type IN ('sale', 'return')
+WITH catalogue AS (
+    SELECT count(*)::int                                                     AS sku_count,
+           COALESCE(sum(v.quantity_on_hand), 0)::int                         AS units_in_stock,
+           COALESCE(sum(v.quantity_on_hand * p.cost_price), 0)::numeric(12,2) AS stock_value,
+           COALESCE(sum(v.quantity_on_hand * COALESCE(v.price_override, p.base_price)), 0)::numeric(12,2)
+                                                                             AS retail_value,
+           count(*) FILTER (WHERE v.quantity_on_hand <= v.reorder_level)::int AS low_stock_count,
+           count(*) FILTER (WHERE v.quantity_on_hand = 0)::int               AS out_of_stock_count
+    FROM product_variants v
+    JOIN products p ON p.id = v.product_id
+    WHERE p.is_active
+),
+sales AS (
+    SELECT COALESCE(-sum(quantity) FILTER (WHERE created_at >= now() - interval '7 days'), 0)::int   AS units_sold_7d,
+           COALESCE(-sum(quantity) FILTER (WHERE created_at >= now() - interval '30 days'), 0)::int  AS units_sold_30d,
+           COALESCE(sum(-quantity * unit_price) FILTER (WHERE created_at >= now() - interval '7 days'), 0)::numeric(12,2)  AS revenue_7d,
+           COALESCE(sum(-quantity * unit_price) FILTER (WHERE created_at >= now() - interval '30 days'), 0)::numeric(12,2) AS revenue_30d
+    FROM stock_movements
+    WHERE type IN ('sale', 'return') AND created_at >= now() - interval '30 days'
+)
+SELECT catalogue.sku_count, catalogue.units_in_stock, catalogue.stock_value, catalogue.retail_value, catalogue.low_stock_count, catalogue.out_of_stock_count, sales.units_sold_7d, sales.units_sold_30d, sales.revenue_7d, sales.revenue_30d FROM catalogue, sales
 `
 
 type ReportSummaryRow struct {
-	SkuCount      int32           `json:"sku_count"`
-	UnitsInStock  int32           `json:"units_in_stock"`
-	StockValue    decimal.Decimal `json:"stock_value"`
-	LowStockCount int32           `json:"low_stock_count"`
-	UnitsSold7d   int32           `json:"units_sold_7d"`
-	UnitsSold30d  int32           `json:"units_sold_30d"`
-	Revenue7d     decimal.Decimal `json:"revenue_7d"`
-	Revenue30d    decimal.Decimal `json:"revenue_30d"`
+	SkuCount        int32           `json:"sku_count"`
+	UnitsInStock    int32           `json:"units_in_stock"`
+	StockValue      decimal.Decimal `json:"stock_value"`
+	RetailValue     decimal.Decimal `json:"retail_value"`
+	LowStockCount   int32           `json:"low_stock_count"`
+	OutOfStockCount int32           `json:"out_of_stock_count"`
+	UnitsSold7d     int32           `json:"units_sold_7d"`
+	UnitsSold30d    int32           `json:"units_sold_30d"`
+	Revenue7d       decimal.Decimal `json:"revenue_7d"`
+	Revenue30d      decimal.Decimal `json:"revenue_30d"`
 }
 
-// Headline KPIs for the dashboard.
+// Headline KPIs. Catalogue figures cover active products; sales figures cover
+// everything sold. Windows are rolling (last 7 / 30 days from now). Units
+// sold and revenue are net of returns.
 func (q *Queries) ReportSummary(ctx context.Context) (ReportSummaryRow, error) {
 	row := q.db.QueryRow(ctx, reportSummary)
 	var i ReportSummaryRow
@@ -230,7 +243,9 @@ func (q *Queries) ReportSummary(ctx context.Context) (ReportSummaryRow, error) {
 		&i.SkuCount,
 		&i.UnitsInStock,
 		&i.StockValue,
+		&i.RetailValue,
 		&i.LowStockCount,
+		&i.OutOfStockCount,
 		&i.UnitsSold7d,
 		&i.UnitsSold30d,
 		&i.Revenue7d,
@@ -241,14 +256,15 @@ func (q *Queries) ReportSummary(ctx context.Context) (ReportSummaryRow, error) {
 
 const reportTopSellingColours = `-- name: ReportTopSellingColours :many
 SELECT v.id AS variant_id, v.sku, v.colour_name, v.colour_hex, p.id AS product_id, p.name AS product_name,
-       (-sum(m.quantity))::int                       AS units_sold,
+       (-sum(m.quantity))::int                        AS units_sold,
        sum(-m.quantity * m.unit_price)::numeric(12,2) AS revenue
 FROM stock_movements m
 JOIN product_variants v ON v.id = m.variant_id
 JOIN products p         ON p.id = v.product_id
 WHERE m.type IN ('sale', 'return') AND m.created_at >= $1
 GROUP BY v.id, p.id
-ORDER BY units_sold DESC, revenue DESC
+HAVING -sum(m.quantity) > 0
+ORDER BY units_sold DESC, revenue DESC, v.sku
 LIMIT $2
 `
 
@@ -268,6 +284,7 @@ type ReportTopSellingColoursRow struct {
 	Revenue     decimal.Decimal `json:"revenue"`
 }
 
+// Net units sold (sales minus returns) per colour since @since.
 func (q *Queries) ReportTopSellingColours(ctx context.Context, arg ReportTopSellingColoursParams) ([]ReportTopSellingColoursRow, error) {
 	rows, err := q.db.Query(ctx, reportTopSellingColours, arg.Since, arg.Lim)
 	if err != nil {
@@ -299,14 +316,15 @@ func (q *Queries) ReportTopSellingColours(ctx context.Context, arg ReportTopSell
 
 const reportTopSellingProducts = `-- name: ReportTopSellingProducts :many
 SELECT p.id AS product_id, p.name AS product_name,
-       (-sum(m.quantity))::int                       AS units_sold,
+       (-sum(m.quantity))::int                        AS units_sold,
        sum(-m.quantity * m.unit_price)::numeric(12,2) AS revenue
 FROM stock_movements m
 JOIN product_variants v ON v.id = m.variant_id
 JOIN products p         ON p.id = v.product_id
 WHERE m.type IN ('sale', 'return') AND m.created_at >= $1
 GROUP BY p.id
-ORDER BY units_sold DESC, revenue DESC
+HAVING -sum(m.quantity) > 0
+ORDER BY units_sold DESC, revenue DESC, p.name
 LIMIT $2
 `
 
@@ -322,6 +340,7 @@ type ReportTopSellingProductsRow struct {
 	Revenue     decimal.Decimal `json:"revenue"`
 }
 
+// Net units sold (sales minus returns) per design since @since.
 func (q *Queries) ReportTopSellingProducts(ctx context.Context, arg ReportTopSellingProductsParams) ([]ReportTopSellingProductsRow, error) {
 	rows, err := q.db.Query(ctx, reportTopSellingProducts, arg.Since, arg.Lim)
 	if err != nil {

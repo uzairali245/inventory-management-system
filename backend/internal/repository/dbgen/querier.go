@@ -61,12 +61,19 @@ type Querier interface {
 	LockVariantByBarcode(ctx context.Context, barcode string) (LockVariantByBarcodeRow, error)
 	// Sales minus returns for one colour (the most that can still be returned).
 	NetUnitsSold(ctx context.Context, variantID uuid.UUID) (int32, error)
-	// Sales-over-time chart: one row per day, zero-filled.
+	// Sales-over-time chart: one row per UTC day from @since's day to today,
+	// zero-filled. Sales are aggregated once, then joined to the calendar.
 	ReportDailySales(ctx context.Context, since time.Time) ([]ReportDailySalesRow, error)
+	// Colours at or below their reorder level (active products only), most
+	// urgent first, with net units sold in the last 30 days for reorder maths.
 	ReportLowStock(ctx context.Context) ([]ReportLowStockRow, error)
-	// Headline KPIs for the dashboard.
+	// Headline KPIs. Catalogue figures cover active products; sales figures cover
+	// everything sold. Windows are rolling (last 7 / 30 days from now). Units
+	// sold and revenue are net of returns.
 	ReportSummary(ctx context.Context) (ReportSummaryRow, error)
+	// Net units sold (sales minus returns) per colour since @since.
 	ReportTopSellingColours(ctx context.Context, arg ReportTopSellingColoursParams) ([]ReportTopSellingColoursRow, error)
+	// Net units sold (sales minus returns) per design since @since.
 	ReportTopSellingProducts(ctx context.Context, arg ReportTopSellingProductsParams) ([]ReportTopSellingProductsRow, error)
 	RevokeRefreshToken(ctx context.Context, id uuid.UUID) error
 	RevokeRefreshTokenByHash(ctx context.Context, tokenHash string) error

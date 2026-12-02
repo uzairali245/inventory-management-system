@@ -63,6 +63,15 @@ type StockRepository interface {
 	VariantExists(ctx context.Context, id uuid.UUID) (bool, error)
 }
 
+// ReportRepository runs read-only report queries.
+type ReportRepository interface {
+	Summary(ctx context.Context) (domain.Summary, error)
+	LowStock(ctx context.Context) ([]domain.LowStockItem, error)
+	TopColours(ctx context.Context, since time.Time, limit int) ([]domain.TopSeller, error)
+	TopProducts(ctx context.Context, since time.Time, limit int) ([]domain.TopSeller, error)
+	DailySales(ctx context.Context, since time.Time) ([]domain.DailySales, error)
+}
+
 // TokenIssuer issues access tokens.
 type TokenIssuer interface {
 	Issue(userID uuid.UUID, role domain.Role) (string, time.Time, error)

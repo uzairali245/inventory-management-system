@@ -53,6 +53,7 @@ var _ = BeforeSuite(func(ctx SpecContext) {
 		Users:   handler.NewUserHandler(service.NewUserService(users, sessions)),
 		Catalog: handler.NewCatalogHandler(service.NewCatalogService(repository.NewCatalogRepo(tdb.Pool))),
 		Stock:   handler.NewStockHandler(service.NewStockService(repository.NewStockRepo(tdb.Pool))),
+		Reports: handler.NewReportHandler(service.NewReportService(repository.NewReportRepo(tdb.Pool))),
 	}))
 }, NodeTimeout(2*time.Minute))
 

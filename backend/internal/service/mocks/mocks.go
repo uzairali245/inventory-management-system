@@ -547,6 +547,105 @@ func (mr *MockStockRepositoryMockRecorder) VariantExists(ctx, id any) *gomock.Ca
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "VariantExists", reflect.TypeOf((*MockStockRepository)(nil).VariantExists), ctx, id)
 }
 
+// MockReportRepository is a mock of ReportRepository interface.
+type MockReportRepository struct {
+	ctrl     *gomock.Controller
+	recorder *MockReportRepositoryMockRecorder
+	isgomock struct{}
+}
+
+// MockReportRepositoryMockRecorder is the mock recorder for MockReportRepository.
+type MockReportRepositoryMockRecorder struct {
+	mock *MockReportRepository
+}
+
+// NewMockReportRepository creates a new mock instance.
+func NewMockReportRepository(ctrl *gomock.Controller) *MockReportRepository {
+	mock := &MockReportRepository{ctrl: ctrl}
+	mock.recorder = &MockReportRepositoryMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockReportRepository) EXPECT() *MockReportRepositoryMockRecorder {
+	return m.recorder
+}
+
+// DailySales mocks base method.
+func (m *MockReportRepository) DailySales(ctx context.Context, since time.Time) ([]domain.DailySales, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DailySales", ctx, since)
+	ret0, _ := ret[0].([]domain.DailySales)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DailySales indicates an expected call of DailySales.
+func (mr *MockReportRepositoryMockRecorder) DailySales(ctx, since any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DailySales", reflect.TypeOf((*MockReportRepository)(nil).DailySales), ctx, since)
+}
+
+// LowStock mocks base method.
+func (m *MockReportRepository) LowStock(ctx context.Context) ([]domain.LowStockItem, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LowStock", ctx)
+	ret0, _ := ret[0].([]domain.LowStockItem)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// LowStock indicates an expected call of LowStock.
+func (mr *MockReportRepositoryMockRecorder) LowStock(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LowStock", reflect.TypeOf((*MockReportRepository)(nil).LowStock), ctx)
+}
+
+// Summary mocks base method.
+func (m *MockReportRepository) Summary(ctx context.Context) (domain.Summary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Summary", ctx)
+	ret0, _ := ret[0].(domain.Summary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Summary indicates an expected call of Summary.
+func (mr *MockReportRepositoryMockRecorder) Summary(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Summary", reflect.TypeOf((*MockReportRepository)(nil).Summary), ctx)
+}
+
+// TopColours mocks base method.
+func (m *MockReportRepository) TopColours(ctx context.Context, since time.Time, limit int) ([]domain.TopSeller, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TopColours", ctx, since, limit)
+	ret0, _ := ret[0].([]domain.TopSeller)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// TopColours indicates an expected call of TopColours.
+func (mr *MockReportRepositoryMockRecorder) TopColours(ctx, since, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TopColours", reflect.TypeOf((*MockReportRepository)(nil).TopColours), ctx, since, limit)
+}
+
+// TopProducts mocks base method.
+func (m *MockReportRepository) TopProducts(ctx context.Context, since time.Time, limit int) ([]domain.TopSeller, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TopProducts", ctx, since, limit)
+	ret0, _ := ret[0].([]domain.TopSeller)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// TopProducts indicates an expected call of TopProducts.
+func (mr *MockReportRepositoryMockRecorder) TopProducts(ctx, since, limit any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TopProducts", reflect.TypeOf((*MockReportRepository)(nil).TopProducts), ctx, since, limit)
+}
+
 // MockTokenIssuer is a mock of TokenIssuer interface.
 type MockTokenIssuer struct {
 	ctrl     *gomock.Controller
