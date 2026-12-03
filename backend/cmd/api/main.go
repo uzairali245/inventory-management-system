@@ -1,4 +1,35 @@
 // Command api runs the Hijab Inventory Management REST API.
+//
+//	@title			Hijab Inventory API
+//	@version		1.0
+//	@description	Stock tracking for hijab designs and their colours: each colour has its own barcode, and the ledger records units received, sold and left.
+//	@description
+//	@description	**Auth:** log in with `POST /sessions`, then click **Authorize** and enter `Bearer <access_token>`. Demo logins: `admin@example.com` / `Admin123!` and `staff@example.com` / `Staff123!`.
+//	@description
+//	@description				**Conventions:** single resources are `{"data": {...}}`, collections are `{"data": [...], "meta": {"page", "limit", "total"}}`, errors are `{"error": {"code", "message", "details"}}`. Money is a string with two decimals. Units sold and revenue are net of returns.
+//	@BasePath					/api/v1
+//	@accept						json
+//	@produce					json
+//
+//	@securityDefinitions.apikey	BearerAuth
+//	@in							header
+//	@name						Authorization
+//	@description				Enter "Bearer " followed by the access token from POST /sessions.
+//
+//	@tag.name					Sessions
+//	@tag.description			Log in, refresh and log out. The refresh token travels in an httpOnly cookie.
+//	@tag.name					Users
+//	@tag.description			Your account, and user management (admin).
+//	@tag.name					Categories
+//	@tag.name					Products
+//	@tag.description			Hijab designs. Writes are admin-only.
+//	@tag.name					Variants
+//	@tag.description			Colours of a design, each with its own SKU, barcode and stock.
+//	@tag.name					Movements
+//	@tag.description			The append-only stock ledger: restock, sale, return, adjustment, damaged.
+//	@tag.name					Reports
+//	@tag.description			Read-only dashboard figures.
+//	@tag.name					Ops
 package main
 
 import (
@@ -12,6 +43,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/uzairali245/inventory-management-system/backend/docs" // registers the generated OpenAPI spec
 	"github.com/uzairali245/inventory-management-system/backend/internal/auth"
 	"github.com/uzairali245/inventory-management-system/backend/internal/config"
 	"github.com/uzairali245/inventory-management-system/backend/internal/database"
@@ -65,6 +97,7 @@ func run() error {
 			Logger:      logger,
 			CORSOrigins: cfg.CORSOrigins,
 			Tokens:      tokens,
+			Swagger:     cfg.SwaggerEnabled,
 			Health:      handler.NewHealthHandler(pool),
 			Auth:        handler.NewAuthHandler(authSvc, handler.CookieConfig{Secure: cfg.CookieSecure}),
 			Users:       handler.NewUserHandler(userSvc),

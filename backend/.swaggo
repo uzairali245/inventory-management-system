@@ -1,0 +1,4 @@
+// Types swag cannot infer: money is a decimal string, IDs are UUID strings.
+replace github.com/shopspring/decimal.Decimal string
+replace github.com/google/uuid.UUID string
+replace github.com/uzairali245/inventory-management-system/backend/internal/handler.Money string

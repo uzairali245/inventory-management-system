@@ -16,9 +16,9 @@ const maxMovementQty = 100000
 // of units, except for adjustments where it is a signed correction.
 type CreateMovementRequest struct {
 	VariantID *uuid.UUID       `json:"variant_id"`
-	Barcode   *string          `json:"barcode" validate:"omitnil,min=4,max=64,alphanum"`
-	Type      string           `json:"type" validate:"required,oneof=restock sale return adjustment damaged"`
-	Quantity  *int             `json:"quantity" validate:"required"`
+	Barcode   *string          `json:"barcode" validate:"omitnil,min=4,max=64,alphanum" example:"5012345000015"`
+	Type      string           `json:"type" validate:"required,oneof=restock sale return adjustment damaged" enums:"restock,sale,return,adjustment,damaged" example:"sale"`
+	Quantity  *int             `json:"quantity" validate:"required" example:"1"`
 	UnitPrice *decimal.Decimal `json:"unit_price"`
 	Note      string           `json:"note" validate:"max=500"`
 }
@@ -43,7 +43,7 @@ func (r *CreateMovementRequest) validateExtra(f map[string]string) {
 // MovementResponse is one ledger row. quantity is signed: + into stock, - out.
 type MovementResponse struct {
 	ID          uuid.UUID  `json:"id"`
-	Type        string     `json:"type"`
+	Type        string     `json:"type" enums:"restock,sale,return,adjustment,damaged"`
 	Quantity    int        `json:"quantity"`
 	UnitPrice   *Money     `json:"unit_price"`
 	Note        string     `json:"note"`

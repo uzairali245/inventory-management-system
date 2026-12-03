@@ -32,6 +32,18 @@ func NewAuthHandler(svc AuthService, cookie CookieConfig) *AuthHandler {
 }
 
 // Login handles POST /api/v1/sessions.
+//
+//	@Summary		Log in
+//	@Description	Returns a 15-minute access token and sets the refresh token as an httpOnly cookie (`ims_refresh`, path `/api/v1/sessions`). Wrong password and unknown email return the same 401.
+//	@Tags			Sessions
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		handler.LoginRequest	true	"Credentials"
+//	@Success		201		{object}	httpx.DataResponse[handler.SessionResponse]
+//	@Failure		400		{object}	httpx.ErrorBody	"Malformed JSON"
+//	@Failure		401		{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Failure		422		{object}	httpx.ErrorBody	"Validation failed (see error.details)"
+//	@Router			/sessions [post]
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	if !decodeAndValidate(w, r, &req) {
@@ -46,6 +58,14 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 // Refresh handles POST /api/v1/sessions/refresh.
+//
+//	@Summary		Rotate the refresh token
+//	@Description	Uses the `ims_refresh` cookie. The old refresh token stops working; replaying it revokes every session of that user (401 `refresh_token_reused`).
+//	@Tags			Sessions
+//	@Produce		json
+//	@Success		200	{object}	httpx.DataResponse[handler.SessionResponse]
+//	@Failure		401	{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Router			/sessions/refresh [post]
 func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 	s, err := h.svc.Refresh(r.Context(), refreshTokenFrom(r))
 	if err != nil {
@@ -57,6 +77,12 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 }
 
 // Logout handles DELETE /api/v1/sessions/current.
+//
+//	@Summary		Log out
+//	@Description	Revokes the refresh token in the cookie and clears it. Idempotent.
+//	@Tags			Sessions
+//	@Success		204
+//	@Router			/sessions/current [delete]
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	if err := h.svc.Logout(r.Context(), refreshTokenFrom(r)); err != nil {
 		writeError(w, r, err)

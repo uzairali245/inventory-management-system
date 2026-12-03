@@ -15,20 +15,20 @@ import (
 
 // CategoryRequest is the body of POST/PATCH /categories.
 type CategoryRequest struct {
-	Name string `json:"name" validate:"notblank,max=50"`
+	Name string `json:"name" validate:"notblank,max=50" example:"Everyday"`
 }
 
 // CreateProductRequest is the body of POST /products.
 type CreateProductRequest struct {
-	Name        string           `json:"name" validate:"notblank,max=120"`
+	Name        string           `json:"name" validate:"notblank,max=120" example:"Crinkle Crepe Khimar"`
 	Description string           `json:"description" validate:"max=2000"`
 	CategoryID  *uuid.UUID       `json:"category_id"`
-	Material    string           `json:"material" validate:"required,oneof=chiffon jersey modal silk cotton crepe satin viscose linen"`
-	Style       string           `json:"style" validate:"required,oneof=square rectangle instant underscarf khimar shawl"`
-	LengthCm    *int             `json:"length_cm"`
+	Material    string           `json:"material" validate:"required,oneof=chiffon jersey modal silk cotton crepe satin viscose linen" enums:"chiffon,jersey,modal,silk,cotton,crepe,satin,viscose,linen" example:"crepe"`
+	Style       string           `json:"style" validate:"required,oneof=square rectangle instant underscarf khimar shawl" enums:"square,rectangle,instant,underscarf,khimar,shawl" example:"khimar"`
+	LengthCm    *int             `json:"length_cm" example:"120"`
 	WidthCm     *int             `json:"width_cm"`
-	BasePrice   *decimal.Decimal `json:"base_price" validate:"required"`
-	CostPrice   *decimal.Decimal `json:"cost_price"`
+	BasePrice   *decimal.Decimal `json:"base_price" validate:"required" example:"19.99"`
+	CostPrice   *decimal.Decimal `json:"cost_price" example:"7.25"`
 	ImageURL    *string          `json:"image_url"`
 }
 
@@ -45,14 +45,14 @@ func (r *CreateProductRequest) validateExtra(f map[string]string) {
 type UpdateProductRequest struct {
 	Name        *string             `json:"name" validate:"omitnil,notblank,max=120"`
 	Description *string             `json:"description" validate:"omitnil,max=2000"`
-	CategoryID  optional[uuid.UUID] `json:"category_id"`
-	Material    *string             `json:"material" validate:"omitnil,oneof=chiffon jersey modal silk cotton crepe satin viscose linen"`
-	Style       *string             `json:"style" validate:"omitnil,oneof=square rectangle instant underscarf khimar shawl"`
-	LengthCm    optional[int]       `json:"length_cm"`
-	WidthCm     optional[int]       `json:"width_cm"`
+	CategoryID  optional[uuid.UUID] `json:"category_id" swaggertype:"string" format:"uuid" extensions:"x-nullable"`
+	Material    *string             `json:"material" validate:"omitnil,oneof=chiffon jersey modal silk cotton crepe satin viscose linen" enums:"chiffon,jersey,modal,silk,cotton,crepe,satin,viscose,linen"`
+	Style       *string             `json:"style" validate:"omitnil,oneof=square rectangle instant underscarf khimar shawl" enums:"square,rectangle,instant,underscarf,khimar,shawl"`
+	LengthCm    optional[int]       `json:"length_cm" swaggertype:"integer" extensions:"x-nullable"`
+	WidthCm     optional[int]       `json:"width_cm" swaggertype:"integer" extensions:"x-nullable"`
 	BasePrice   *decimal.Decimal    `json:"base_price"`
 	CostPrice   *decimal.Decimal    `json:"cost_price"`
-	ImageURL    optional[string]    `json:"image_url"`
+	ImageURL    optional[string]    `json:"image_url" swaggertype:"string" extensions:"x-nullable"`
 	IsActive    *bool               `json:"is_active"`
 }
 
@@ -67,12 +67,12 @@ func (r *UpdateProductRequest) validateExtra(f map[string]string) {
 // CreateVariantRequest is the body of POST /products/{id}/variants. Omit
 // barcode to have an in-store EAN-13 generated.
 type CreateVariantRequest struct {
-	ColourName    string           `json:"colour_name" validate:"notblank,max=50"`
-	ColourHex     string           `json:"colour_hex" validate:"required,hex6"`
-	SKU           string           `json:"sku" validate:"required,min=3,max=64,sku"`
-	Barcode       string           `json:"barcode" validate:"omitempty,min=4,max=64,alphanum"`
-	PriceOverride *decimal.Decimal `json:"price_override"`
-	ReorderLevel  *int             `json:"reorder_level" validate:"omitnil,min=0,max=100000"`
+	ColourName    string           `json:"colour_name" validate:"notblank,max=50" example:"Dusty Rose"`
+	ColourHex     string           `json:"colour_hex" validate:"required,hex6" example:"#D8A7A7"`
+	SKU           string           `json:"sku" validate:"required,min=3,max=64,sku" example:"CRP-KH-DROSE"`
+	Barcode       string           `json:"barcode" validate:"omitempty,min=4,max=64,alphanum" example:"4006381333931"`
+	PriceOverride *decimal.Decimal `json:"price_override" example:"21.99"`
+	ReorderLevel  *int             `json:"reorder_level" validate:"omitnil,min=0,max=100000" example:"5"`
 }
 
 func (r *CreateVariantRequest) validateExtra(f map[string]string) {
@@ -86,7 +86,7 @@ type UpdateVariantRequest struct {
 	ColourHex     *string                   `json:"colour_hex" validate:"omitnil,hex6"`
 	SKU           *string                   `json:"sku" validate:"omitnil,min=3,max=64,sku"`
 	Barcode       *string                   `json:"barcode" validate:"omitnil,min=4,max=64,alphanum"`
-	PriceOverride optional[decimal.Decimal] `json:"price_override"`
+	PriceOverride optional[decimal.Decimal] `json:"price_override" swaggertype:"string" example:"14.50" extensions:"x-nullable"`
 	ReorderLevel  *int                      `json:"reorder_level" validate:"omitnil,min=0,max=100000"`
 }
 

@@ -27,6 +27,12 @@ jobs:
           go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
           sqlc diff
 
+      - name: Swagger docs are up to date and valid
+        run: |
+          go install github.com/swaggo/swag/cmd/swag@v1.16.4
+          make swag-check
+          npx --yes @redocly/cli@1.25.0 lint docs/swagger.json --extends=minimal
+
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:

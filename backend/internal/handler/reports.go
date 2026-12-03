@@ -73,6 +73,15 @@ type DailySalesResponse struct {
 }
 
 // Summary handles GET /api/v1/reports/summary.
+//
+//	@Summary		Dashboard summary
+//	@Description	`stock_value` (at cost) is admin-only.
+//	@Tags			Reports
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Success		200	{object}	httpx.DataResponse[handler.SummaryResponse]
+//	@Failure		401	{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Router			/reports/summary [get]
 func (h *ReportHandler) Summary(w http.ResponseWriter, r *http.Request) {
 	s, err := h.svc.Summary(r.Context())
 	if err != nil {
@@ -92,6 +101,15 @@ func (h *ReportHandler) Summary(w http.ResponseWriter, r *http.Request) {
 }
 
 // LowStock handles GET /api/v1/reports/low-stock.
+//
+//	@Summary		Low-stock colours with reorder advice
+//	@Description	suggested_order_qty = 30 days of demand + reorder level − units left (minimum 1). days_of_cover is null when nothing sold in the last 30 days.
+//	@Tags			Reports
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Success		200	{object}	httpx.ListResponse[handler.LowStockResponse]
+//	@Failure		401	{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Router			/reports/low-stock [get]
 func (h *ReportHandler) LowStock(w http.ResponseWriter, r *http.Request) {
 	items, err := h.svc.LowStock(r.Context())
 	if err != nil {
@@ -116,6 +134,18 @@ func (h *ReportHandler) LowStock(w http.ResponseWriter, r *http.Request) {
 //
 // Query: period (7d|30d|90d|365d, default 30d), group_by (product|colour,
 // default product), limit (1–50, default 10).
+//
+//	@Summary	Top sellers
+//	@Tags		Reports
+//	@Produce	json
+//	@Security	BearerAuth
+//	@Param		period		query		string	false	"Reporting window"	Enums(7d, 30d, 90d, 365d)	default(30d)
+//	@Param		group_by	query		string	false	"Grouping"			Enums(product, colour)		default(product)
+//	@Param		limit		query		int		false	"How many"			minimum(1)					maximum(50)	default(10)
+//	@Success	200			{object}	httpx.ListResponse[handler.TopSellerResponse]
+//	@Failure	401			{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Failure	422			{object}	httpx.ErrorBody	"Validation failed (see error.details)"
+//	@Router		/reports/top-sellers [get]
 func (h *ReportHandler) TopSellers(w http.ResponseWriter, r *http.Request) {
 	q := newQueryParser(r)
 	period := parsePeriod(q)
@@ -155,6 +185,17 @@ func (h *ReportHandler) TopSellers(w http.ResponseWriter, r *http.Request) {
 
 // SalesByDay handles GET /api/v1/reports/sales-by-day: one zero-filled row
 // per UTC day, oldest first. Query: period (7d|30d|90d|365d, default 30d).
+//
+//	@Summary		Daily sales series
+//	@Description	One zero-filled row per UTC day, ending today.
+//	@Tags			Reports
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			period	query		string	false	"Reporting window"	Enums(7d, 30d, 90d, 365d)	default(30d)
+//	@Success		200		{object}	httpx.ListResponse[handler.DailySalesResponse]
+//	@Failure		401		{object}	httpx.ErrorBody	"Not logged in, or token invalid/expired"
+//	@Failure		422		{object}	httpx.ErrorBody	"Validation failed (see error.details)"
+//	@Router			/reports/sales-by-day [get]
 func (h *ReportHandler) SalesByDay(w http.ResponseWriter, r *http.Request) {
 	q := newQueryParser(r)
 	period := parsePeriod(q)

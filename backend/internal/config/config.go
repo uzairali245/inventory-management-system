@@ -19,6 +19,7 @@ type Config struct {
 	CORSOrigins     []string      `env:"CORS_ORIGINS" envSeparator:"," envDefault:"http://localhost:3000"`
 	CookieSecure    bool          `env:"COOKIE_SECURE" envDefault:"true"` // false only for local http
 	LogLevel        string        `env:"LOG_LEVEL" envDefault:"info"`
+	SwaggerEnabled  bool          `env:"SWAGGER_ENABLED" envDefault:"true"` // serve /swagger/
 	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"10s"`
 }
 

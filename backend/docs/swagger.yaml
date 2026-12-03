@@ -1,0 +1,2088 @@
+basePath: /api/v1
+consumes:
+- application/json
+definitions:
+  handler.CategoryRef:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  handler.CategoryRequest:
+    properties:
+      name:
+        example: Everyday
+        maxLength: 50
+        type: string
+    type: object
+  handler.CategoryResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  handler.ColourSwatch:
+    properties:
+      colour_hex:
+        type: string
+      colour_name:
+        type: string
+      id:
+        type: string
+      is_low_stock:
+        type: boolean
+      units_left:
+        type: integer
+    type: object
+  handler.CreateMovementRequest:
+    properties:
+      barcode:
+        example: "5012345000015"
+        maxLength: 64
+        minLength: 4
+        type: string
+      note:
+        maxLength: 500
+        type: string
+      quantity:
+        example: 1
+        type: integer
+      type:
+        enum:
+        - restock
+        - sale
+        - return
+        - adjustment
+        - damaged
+        example: sale
+        type: string
+      unit_price:
+        type: number
+      variant_id:
+        type: string
+    required:
+    - quantity
+    - type
+    type: object
+  handler.CreateMovementResponse:
+    properties:
+      barcode:
+        type: string
+      colour_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      product_id:
+        type: string
+      product_name:
+        type: string
+      quantity:
+        type: integer
+      sku:
+        type: string
+      type:
+        enum:
+        - restock
+        - sale
+        - return
+        - adjustment
+        - damaged
+        type: string
+      unit_price:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+      variant:
+        $ref: '#/definitions/handler.StockLevel'
+      variant_id:
+        type: string
+    type: object
+  handler.CreateProductRequest:
+    properties:
+      base_price:
+        example: 19.99
+        type: number
+      category_id:
+        type: string
+      cost_price:
+        example: 7.25
+        type: number
+      description:
+        maxLength: 2000
+        type: string
+      image_url:
+        type: string
+      length_cm:
+        example: 120
+        type: integer
+      material:
+        enum:
+        - chiffon
+        - jersey
+        - modal
+        - silk
+        - cotton
+        - crepe
+        - satin
+        - viscose
+        - linen
+        example: crepe
+        type: string
+      name:
+        example: Crinkle Crepe Khimar
+        maxLength: 120
+        type: string
+      style:
+        enum:
+        - square
+        - rectangle
+        - instant
+        - underscarf
+        - khimar
+        - shawl
+        example: khimar
+        type: string
+      width_cm:
+        type: integer
+    required:
+    - base_price
+    - material
+    - style
+    type: object
+  handler.CreateUserRequest:
+    properties:
+      email:
+        example: new.staff@example.com
+        maxLength: 254
+        type: string
+      name:
+        example: New Staff
+        maxLength: 100
+        type: string
+      password:
+        example: Password-123
+        maxLength: 72
+        minLength: 8
+        type: string
+      role:
+        enum:
+        - admin
+        - staff
+        example: staff
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  handler.CreateVariantRequest:
+    properties:
+      barcode:
+        example: "4006381333931"
+        maxLength: 64
+        minLength: 4
+        type: string
+      colour_hex:
+        example: '#D8A7A7'
+        type: string
+      colour_name:
+        example: Dusty Rose
+        maxLength: 50
+        type: string
+      price_override:
+        example: 21.99
+        type: number
+      reorder_level:
+        example: 5
+        maximum: 100000
+        minimum: 0
+        type: integer
+      sku:
+        example: CRP-KH-DROSE
+        maxLength: 64
+        minLength: 3
+        type: string
+    required:
+    - colour_hex
+    - sku
+    type: object
+  handler.DailySalesResponse:
+    properties:
+      day:
+        description: YYYY-MM-DD (UTC)
+        type: string
+      revenue:
+        type: string
+      units_sold:
+        type: integer
+    type: object
+  handler.LoginRequest:
+    properties:
+      email:
+        example: admin@example.com
+        maxLength: 254
+        type: string
+      password:
+        example: Admin123!
+        maxLength: 72
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  handler.LowStockResponse:
+    properties:
+      avg_daily_sales:
+        type: number
+      barcode:
+        type: string
+      colour_hex:
+        type: string
+      colour_name:
+        type: string
+      days_of_cover:
+        type: integer
+      product_id:
+        type: string
+      product_name:
+        type: string
+      reorder_level:
+        type: integer
+      sku:
+        type: string
+      suggested_order_qty:
+        type: integer
+      units_left:
+        type: integer
+      units_sold_30d:
+        type: integer
+      variant_id:
+        type: string
+    type: object
+  handler.MovementResponse:
+    properties:
+      barcode:
+        type: string
+      colour_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      note:
+        type: string
+      product_id:
+        type: string
+      product_name:
+        type: string
+      quantity:
+        type: integer
+      sku:
+        type: string
+      type:
+        enum:
+        - restock
+        - sale
+        - return
+        - adjustment
+        - damaged
+        type: string
+      unit_price:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+      variant_id:
+        type: string
+    type: object
+  handler.ProductDetailResponse:
+    properties:
+      base_price:
+        type: string
+      category:
+        $ref: '#/definitions/handler.CategoryRef'
+      cost_price:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      image_url:
+        type: string
+      is_active:
+        type: boolean
+      length_cm:
+        type: integer
+      material:
+        type: string
+      name:
+        type: string
+      style:
+        type: string
+      updated_at:
+        type: string
+      variants:
+        items:
+          $ref: '#/definitions/handler.VariantStockResponse'
+        type: array
+      width_cm:
+        type: integer
+    type: object
+  handler.ProductListItemResponse:
+    properties:
+      base_price:
+        type: string
+      category:
+        $ref: '#/definitions/handler.CategoryRef'
+      colours:
+        items:
+          $ref: '#/definitions/handler.ColourSwatch'
+        type: array
+      cost_price:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      has_low_stock:
+        type: boolean
+      id:
+        type: string
+      image_url:
+        type: string
+      is_active:
+        type: boolean
+      length_cm:
+        type: integer
+      material:
+        type: string
+      name:
+        type: string
+      style:
+        type: string
+      units_in_stock:
+        type: integer
+      updated_at:
+        type: string
+      variant_count:
+        type: integer
+      width_cm:
+        type: integer
+    type: object
+  handler.ProductResponse:
+    properties:
+      base_price:
+        type: string
+      category:
+        $ref: '#/definitions/handler.CategoryRef'
+      cost_price:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      image_url:
+        type: string
+      is_active:
+        type: boolean
+      length_cm:
+        type: integer
+      material:
+        type: string
+      name:
+        type: string
+      style:
+        type: string
+      updated_at:
+        type: string
+      width_cm:
+        type: integer
+    type: object
+  handler.SessionResponse:
+    properties:
+      access_token:
+        type: string
+      expires_at:
+        type: string
+      expires_in:
+        type: integer
+      token_type:
+        type: string
+      user:
+        $ref: '#/definitions/handler.UserResponse'
+    type: object
+  handler.StockLevel:
+    properties:
+      colour_name:
+        type: string
+      id:
+        type: string
+      is_low_stock:
+        type: boolean
+      product_name:
+        type: string
+      reorder_level:
+        type: integer
+      sku:
+        type: string
+      units_left:
+        type: integer
+    type: object
+  handler.SummaryResponse:
+    properties:
+      low_stock_count:
+        type: integer
+      out_of_stock_count:
+        type: integer
+      retail_value:
+        type: string
+      revenue_7d:
+        type: string
+      revenue_30d:
+        type: string
+      sku_count:
+        type: integer
+      stock_value:
+        type: string
+      units_in_stock:
+        type: integer
+      units_sold_7d:
+        type: integer
+      units_sold_30d:
+        type: integer
+    type: object
+  handler.TopSellerResponse:
+    properties:
+      colour_hex:
+        type: string
+      colour_name:
+        type: string
+      product_id:
+        type: string
+      product_name:
+        type: string
+      rank:
+        type: integer
+      revenue:
+        type: string
+      sku:
+        type: string
+      units_sold:
+        type: integer
+      variant_id:
+        type: string
+    type: object
+  handler.UpdateProductRequest:
+    properties:
+      base_price:
+        type: number
+      category_id:
+        format: uuid
+        type: string
+        x-nullable: true
+      cost_price:
+        type: number
+      description:
+        maxLength: 2000
+        type: string
+      image_url:
+        type: string
+        x-nullable: true
+      is_active:
+        type: boolean
+      length_cm:
+        type: integer
+        x-nullable: true
+      material:
+        enum:
+        - chiffon
+        - jersey
+        - modal
+        - silk
+        - cotton
+        - crepe
+        - satin
+        - viscose
+        - linen
+        type: string
+      name:
+        maxLength: 120
+        type: string
+      style:
+        enum:
+        - square
+        - rectangle
+        - instant
+        - underscarf
+        - khimar
+        - shawl
+        type: string
+      width_cm:
+        type: integer
+        x-nullable: true
+    type: object
+  handler.UpdateUserRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      name:
+        maxLength: 100
+        type: string
+      password:
+        maxLength: 72
+        minLength: 8
+        type: string
+      role:
+        enum:
+        - admin
+        - staff
+        type: string
+    type: object
+  handler.UpdateVariantRequest:
+    properties:
+      barcode:
+        maxLength: 64
+        minLength: 4
+        type: string
+      colour_hex:
+        type: string
+      colour_name:
+        maxLength: 50
+        type: string
+      price_override:
+        example: "14.50"
+        type: string
+        x-nullable: true
+      reorder_level:
+        maximum: 100000
+        minimum: 0
+        type: integer
+      sku:
+        maxLength: 64
+        minLength: 3
+        type: string
+    type: object
+  handler.UserResponse:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      role:
+        enum:
+        - admin
+        - staff
+        type: string
+      updated_at:
+        type: string
+    type: object
+  handler.VariantResponse:
+    properties:
+      barcode:
+        type: string
+      colour_hex:
+        type: string
+      colour_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_low_stock:
+        type: boolean
+      price_override:
+        type: string
+      product_id:
+        type: string
+      product_is_active:
+        type: boolean
+      product_name:
+        type: string
+      reorder_level:
+        type: integer
+      sku:
+        type: string
+      unit_price:
+        type: string
+      units_left:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  handler.VariantStockResponse:
+    properties:
+      barcode:
+        type: string
+      colour_hex:
+        type: string
+      colour_name:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_low_stock:
+        type: boolean
+      price_override:
+        type: string
+      product_id:
+        type: string
+      product_name:
+        type: string
+      reorder_level:
+        type: integer
+      revenue:
+        type: string
+      sku:
+        type: string
+      stock_value:
+        type: string
+      unit_price:
+        type: string
+      units_adjusted:
+        type: integer
+      units_damaged:
+        type: integer
+      units_left:
+        type: integer
+      units_received:
+        type: integer
+      units_returned:
+        type: integer
+      units_sold:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  httpx.APIError:
+    properties:
+      code:
+        type: string
+      details: {}
+      message:
+        type: string
+    type: object
+  httpx.DataResponse-handler_CategoryResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.CategoryResponse'
+    type: object
+  httpx.DataResponse-handler_CreateMovementResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.CreateMovementResponse'
+    type: object
+  httpx.DataResponse-handler_MovementResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.MovementResponse'
+    type: object
+  httpx.DataResponse-handler_ProductDetailResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.ProductDetailResponse'
+    type: object
+  httpx.DataResponse-handler_ProductResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.ProductResponse'
+    type: object
+  httpx.DataResponse-handler_SessionResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.SessionResponse'
+    type: object
+  httpx.DataResponse-handler_SummaryResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.SummaryResponse'
+    type: object
+  httpx.DataResponse-handler_UserResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.UserResponse'
+    type: object
+  httpx.DataResponse-handler_VariantStockResponse:
+    properties:
+      data:
+        $ref: '#/definitions/handler.VariantStockResponse'
+    type: object
+  httpx.ErrorBody:
+    properties:
+      error:
+        $ref: '#/definitions/httpx.APIError'
+    type: object
+  httpx.ListResponse-handler_CategoryResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.CategoryResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_DailySalesResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.DailySalesResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_LowStockResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.LowStockResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_MovementResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.MovementResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_ProductListItemResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.ProductListItemResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_TopSellerResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.TopSellerResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_UserResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.UserResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_VariantResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.VariantResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.ListResponse-handler_VariantStockResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/handler.VariantStockResponse'
+        type: array
+      meta:
+        $ref: '#/definitions/httpx.Meta'
+    type: object
+  httpx.Meta:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      total:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: |-
+    Stock tracking for hijab designs and their colours: each colour has its own barcode, and the ledger records units received, sold and left.
+
+    **Auth:** log in with `POST /sessions`, then click **Authorize** and enter `Bearer <access_token>`. Demo logins: `admin@example.com` / `Admin123!` and `staff@example.com` / `Staff123!`.
+
+    **Conventions:** single resources are `{"data": {...}}`, collections are `{"data": [...], "meta": {"page", "limit", "total"}}`, errors are `{"error": {"code", "message", "details"}}`. Money is a string with two decimals. Units sold and revenue are net of returns.
+  title: Hijab Inventory API
+  version: "1.0"
+paths:
+  /categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_CategoryResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List categories
+      tags:
+      - Categories
+    post:
+      consumes:
+      - application/json
+      description: 'Admin only. Duplicate name (any case): 409 `category_exists`.'
+      parameters:
+      - description: Category
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_CategoryResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Create a category
+      tags:
+      - Categories
+  /categories/{id}:
+    delete:
+      description: Admin only. Its products become uncategorised.
+      parameters:
+      - description: Category ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Delete a category
+      tags:
+      - Categories
+    patch:
+      consumes:
+      - application/json
+      description: Admin only.
+      parameters:
+      - description: Category ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New name
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_CategoryResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rename a category
+      tags:
+      - Categories
+  /movements:
+    get:
+      description: Newest first.
+      parameters:
+      - description: Colour ID
+        format: uuid
+        in: query
+        name: variant_id
+        type: string
+      - description: Product ID
+        format: uuid
+        in: query
+        name: product_id
+        type: string
+      - description: Movement type
+        enum:
+        - restock
+        - sale
+        - return
+        - adjustment
+        - damaged
+        in: query
+        name: type
+        type: string
+      - description: 'From (inclusive): date or RFC 3339'
+        in: query
+        name: from
+        type: string
+      - description: To (exclusive); a plain date includes that whole day
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Page (1-based)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_MovementResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List stock movements
+      tags:
+      - Movements
+    post:
+      consumes:
+      - application/json
+      description: Identify the colour by `variant_id` or `barcode`. `quantity` is
+        a positive number of units (signed for `adjustment`). Staff may record sale,
+        return and restock; adjustment and damaged are admin-only. Sales and returns
+        default to the colour's current price. Overselling returns 409 `insufficient_stock`
+        with `available` and `requested`; returning more than was sold returns 409
+        `return_exceeds_sales`.
+      parameters:
+      - description: Movement
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateMovementRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_CreateMovementResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Record a stock movement (incl. scan-and-sell)
+      tags:
+      - Movements
+  /movements/{id}:
+    get:
+      parameters:
+      - description: Movement ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_MovementResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get a stock movement
+      tags:
+      - Movements
+  /products:
+    get:
+      description: Each row includes its colour swatches and stock totals. `cost_price`
+        is only included for admins.
+      parameters:
+      - description: Name search (typo-tolerant)
+        in: query
+        maxLength: 100
+        name: search
+        type: string
+      - description: Material
+        enum:
+        - chiffon
+        - jersey
+        - modal
+        - silk
+        - cotton
+        - crepe
+        - satin
+        - viscose
+        - linen
+        in: query
+        name: material
+        type: string
+      - description: Style
+        enum:
+        - square
+        - rectangle
+        - instant
+        - underscarf
+        - khimar
+        - shawl
+        in: query
+        name: style
+        type: string
+      - description: Category ID
+        format: uuid
+        in: query
+        name: category_id
+        type: string
+      - description: Only products with a colour at or below its reorder level
+        in: query
+        name: low_stock
+        type: boolean
+      - default: active
+        description: Archive state
+        enum:
+        - active
+        - archived
+        - all
+        in: query
+        name: status
+        type: string
+      - default: name
+        description: Sort order
+        enum:
+        - name
+        - -name
+        - created_at
+        - -created_at
+        - base_price
+        - -base_price
+        in: query
+        name: sort
+        type: string
+      - default: 1
+        description: Page (1-based)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_ProductListItemResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List products
+      tags:
+      - Products
+    post:
+      consumes:
+      - application/json
+      description: Admin only. Money may be sent as a string or a number.
+      parameters:
+      - description: Product
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_ProductResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Create a product
+      tags:
+      - Products
+  /products/{id}:
+    delete:
+      description: 'Admin only. Soft delete: hidden from the default list, history
+        kept.'
+      parameters:
+      - description: Product ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Archive a product
+      tags:
+      - Products
+    get:
+      description: Includes every colour's received / sold / returned / damaged /
+        left and revenue. `cost_price` and `stock_value` are admin-only.
+      parameters:
+      - description: Product ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_ProductDetailResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get a product with per-colour stock
+      tags:
+      - Products
+    patch:
+      consumes:
+      - application/json
+      description: 'Admin only. Omitted fields are unchanged; `null` clears `category_id`,
+        `length_cm`, `width_cm` and `image_url`. `{"is_active": true}` restores an
+        archived product.'
+      parameters:
+      - description: Product ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateProductRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_ProductResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Update a product
+      tags:
+      - Products
+  /products/{id}/variants:
+    get:
+      parameters:
+      - description: Product ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_VariantStockResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List a product's colours with stock
+      tags:
+      - Variants
+    post:
+      consumes:
+      - application/json
+      description: 'Admin only. Omit `barcode` to generate an in-store EAN-13 (200…).
+        A 13-digit barcode must have a valid check digit. Conflicts: `sku_taken`,
+        `barcode_taken`, `colour_exists`, `product_archived`.'
+      parameters:
+      - description: Product ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Colour
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateVariantRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_VariantStockResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Add a colour to a product
+      tags:
+      - Variants
+  /reports/low-stock:
+    get:
+      description: suggested_order_qty = 30 days of demand + reorder level − units
+        left (minimum 1). days_of_cover is null when nothing sold in the last 30 days.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_LowStockResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Low-stock colours with reorder advice
+      tags:
+      - Reports
+  /reports/sales-by-day:
+    get:
+      description: One zero-filled row per UTC day, ending today.
+      parameters:
+      - default: 30d
+        description: Reporting window
+        enum:
+        - 7d
+        - 30d
+        - 90d
+        - 365d
+        in: query
+        name: period
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_DailySalesResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daily sales series
+      tags:
+      - Reports
+  /reports/summary:
+    get:
+      description: '`stock_value` (at cost) is admin-only.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_SummaryResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Dashboard summary
+      tags:
+      - Reports
+  /reports/top-sellers:
+    get:
+      parameters:
+      - default: 30d
+        description: Reporting window
+        enum:
+        - 7d
+        - 30d
+        - 90d
+        - 365d
+        in: query
+        name: period
+        type: string
+      - default: product
+        description: Grouping
+        enum:
+        - product
+        - colour
+        in: query
+        name: group_by
+        type: string
+      - default: 10
+        description: How many
+        in: query
+        maximum: 50
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_TopSellerResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Top sellers
+      tags:
+      - Reports
+  /sessions:
+    post:
+      consumes:
+      - application/json
+      description: Returns a 15-minute access token and sets the refresh token as
+        an httpOnly cookie (`ims_refresh`, path `/api/v1/sessions`). Wrong password
+        and unknown email return the same 401.
+      parameters:
+      - description: Credentials
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_SessionResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Log in
+      tags:
+      - Sessions
+  /sessions/current:
+    delete:
+      description: Revokes the refresh token in the cookie and clears it. Idempotent.
+      responses:
+        "204":
+          description: No Content
+      summary: Log out
+      tags:
+      - Sessions
+  /sessions/refresh:
+    post:
+      description: Uses the `ims_refresh` cookie. The old refresh token stops working;
+        replaying it revokes every session of that user (401 `refresh_token_reused`).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_SessionResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      summary: Rotate the refresh token
+      tags:
+      - Sessions
+  /users:
+    get:
+      description: Admin only. Newest first.
+      parameters:
+      - default: 1
+        description: Page (1-based)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_UserResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      description: 'Admin only. Role defaults to staff. Duplicate email: 409 `email_taken`.'
+      parameters:
+      - description: New user
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_UserResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Create a user
+      tags:
+      - Users
+  /users/{id}:
+    delete:
+      description: Admin only. Admins cannot delete themselves. Their stock movements
+        are kept.
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Delete a user
+      tags:
+      - Users
+    get:
+      description: Admin only.
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_UserResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get a user
+      tags:
+      - Users
+    patch:
+      consumes:
+      - application/json
+      description: Admin only. Omitted fields are unchanged. Admins cannot change
+        their own role. Changing the password or role ends that user's sessions.
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_UserResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Update a user
+      tags:
+      - Users
+  /users/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_UserResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Current user
+      tags:
+      - Users
+  /variants:
+    get:
+      description: '`?barcode=` returns 0 or 1 colour: this is the scan lookup.'
+      parameters:
+      - description: Exact barcode
+        in: query
+        name: barcode
+        type: string
+      - description: Exact SKU (case-insensitive)
+        in: query
+        name: sku
+        type: string
+      - description: Colour name contains
+        in: query
+        name: colour
+        type: string
+      - description: Product ID
+        format: uuid
+        in: query
+        name: product_id
+        type: string
+      - description: Only colours at or below their reorder level
+        in: query
+        name: low_stock
+        type: boolean
+      - default: 1
+        description: Page (1-based)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_VariantResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Search colours (barcode scan lookup)
+      tags:
+      - Variants
+  /variants/{id}:
+    delete:
+      description: 'Admin only. A colour with stock history cannot be deleted: 409
+        `variant_has_history`.'
+      parameters:
+      - description: Variant ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Delete a colour
+      tags:
+      - Variants
+    get:
+      description: '`stock_value` is admin-only.'
+      parameters:
+      - description: Variant ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_VariantStockResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Get a colour with stock figures
+      tags:
+      - Variants
+    patch:
+      consumes:
+      - application/json
+      description: Admin only. Stock levels only change through movements. `null`
+        clears `price_override`.
+      parameters:
+      - description: Variant ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to change
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UpdateVariantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.DataResponse-handler_VariantStockResponse'
+        "400":
+          description: Malformed JSON
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "403":
+          description: Wrong role
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "409":
+          description: Conflict (see error.code)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Update a colour
+      tags:
+      - Variants
+  /variants/{id}/movements:
+    get:
+      parameters:
+      - description: Variant ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 1
+        description: Page (1-based)
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.ListResponse-handler_MovementResponse'
+        "401":
+          description: Not logged in, or token invalid/expired
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "404":
+          description: Not found
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+        "422":
+          description: Validation failed (see error.details)
+          schema:
+            $ref: '#/definitions/httpx.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: A colour's stock history
+      tags:
+      - Movements
+produces:
+- application/json
+securityDefinitions:
+  BearerAuth:
+    description: Enter "Bearer " followed by the access token from POST /sessions.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -14,6 +14,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
+	_ "github.com/uzairali245/inventory-management-system/backend/docs" // register the OpenAPI spec
 	"github.com/uzairali245/inventory-management-system/backend/internal/auth"
 	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
 	"github.com/uzairali245/inventory-management-system/backend/internal/repository"
@@ -47,6 +48,7 @@ var _ = BeforeSuite(func(ctx SpecContext) {
 		Logger:      slog.New(slog.NewTextHandler(io.Discard, nil)),
 		CORSOrigins: []string{"http://localhost:3000"},
 		Tokens:      tokens,
+		Swagger:     true,
 		Health:      handler.NewHealthHandler(tdb.Pool),
 		Auth: handler.NewAuthHandler(service.NewAuthService(users, sessions, tokens, 7*24*time.Hour),
 			handler.CookieConfig{Secure: false}), // httptest serves plain http

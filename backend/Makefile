@@ -16,7 +16,7 @@ tools: ## Install dev tools (ginkgo, migrate, sqlc, swag, mockgen, golangci-lint
 	go install github.com/onsi/ginkgo/v2/ginkgo@latest
 	go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 	go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
-	go install github.com/swaggo/swag/cmd/swag@latest
+	go install github.com/swaggo/swag/cmd/swag@v1.16.4
 	go install go.uber.org/mock/mockgen@latest
 	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 
@@ -81,9 +81,18 @@ sqlc: ## Generate type-safe query code
 sqlc-check: ## Fail if generated query code is out of date
 	$(GOBIN)/sqlc diff
 
+SWAG_FLAGS := -g main.go -d ./cmd/api,./internal/handler,./internal/httpx --outputTypes go,json,yaml
+
 .PHONY: swag
-swag: ## Generate Swagger docs
-	$(GOBIN)/swag init -g cmd/api/main.go -o docs
+swag: ## Generate Swagger docs into docs/ (served at /swagger/index.html)
+	$(GOBIN)/swag fmt -d ./cmd/api,./internal/handler
+	$(GOBIN)/swag init $(SWAG_FLAGS) -o docs
+
+.PHONY: swag-check
+swag-check: ## Fail if docs/ is out of date with the handler annotations
+	@$(GOBIN)/swag init $(SWAG_FLAGS) -o tmp/swag-check/docs >/dev/null 2>&1
+	@if diff -r docs tmp/swag-check/docs >/dev/null; then echo "docs/ is up to date"; \
+	  else echo "docs/ is out of date: run make swag"; exit 1; fi
 
 .PHONY: docker-build
 docker-build: ## Build the API Docker image

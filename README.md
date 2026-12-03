@@ -35,6 +35,7 @@ make seed
 make run
 make test                 # unit specs, no database needed
 make test-integration     # schema/query specs (Docker, or TEST_DATABASE_URL)
+make swag                 # regenerate the Swagger docs after changing a handler
 make help                 # all targets
 ```
 
@@ -72,6 +73,8 @@ Read-only; any logged-in user. Units sold and revenue are net of returns.
 - **variant_stock_summary** (view): received, sold (net of returns), returned, damaged, left, revenue and stock value per colour
 
 ## API
+
+**Interactive docs:** http://localhost:8080/swagger/index.html. Run `POST /sessions` with the pre-filled demo login, copy `access_token`, click **Authorize** and enter `Bearer <access_token>`. The spec is generated from handler annotations (`make swag`), committed in `backend/docs/`, and CI fails if it is out of date. `/healthz` and `/readyz` are not in the spec.
 
 Base path: `/api/v1`. Responses use `{"data": ...}`; errors use `{"error": {"code", "message", "details"}}`.
 

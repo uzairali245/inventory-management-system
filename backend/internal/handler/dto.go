@@ -11,7 +11,7 @@ type UserResponse struct {
 	ID        string    `json:"id"`
 	Email     string    `json:"email"`
 	Name      string    `json:"name"`
-	Role      string    `json:"role"`
+	Role      string    `json:"role" enums:"admin,staff"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -25,8 +25,8 @@ func toUserResponse(u domain.User) UserResponse {
 
 // LoginRequest is the body of POST /sessions.
 type LoginRequest struct {
-	Email    string `json:"email" validate:"required,email,max=254"`
-	Password string `json:"password" validate:"required,max=72"`
+	Email    string `json:"email" validate:"required,email,max=254" example:"admin@example.com"`
+	Password string `json:"password" validate:"required,max=72" example:"Admin123!"`
 }
 
 // SessionResponse is returned by login and refresh. The refresh token is set
@@ -41,10 +41,10 @@ type SessionResponse struct {
 
 // CreateUserRequest is the body of POST /users.
 type CreateUserRequest struct {
-	Email    string `json:"email" validate:"required,email,max=254"`
-	Name     string `json:"name" validate:"notblank,max=100"`
-	Password string `json:"password" validate:"required,min=8,max=72"`
-	Role     string `json:"role" validate:"omitempty,oneof=admin staff"`
+	Email    string `json:"email" validate:"required,email,max=254" example:"new.staff@example.com"`
+	Name     string `json:"name" validate:"notblank,max=100" example:"New Staff"`
+	Password string `json:"password" validate:"required,min=8,max=72" example:"Password-123" minLength:"8"`
+	Role     string `json:"role" validate:"omitempty,oneof=admin staff" enums:"admin,staff" example:"staff"`
 }
 
 // UpdateUserRequest is the body of PATCH /users/{id}; omitted fields are unchanged.
@@ -52,5 +52,5 @@ type UpdateUserRequest struct {
 	Email    *string `json:"email" validate:"omitnil,email,max=254"`
 	Name     *string `json:"name" validate:"omitnil,notblank,max=100"`
 	Password *string `json:"password" validate:"omitnil,min=8,max=72"`
-	Role     *string `json:"role" validate:"omitnil,oneof=admin staff"`
+	Role     *string `json:"role" validate:"omitnil,oneof=admin staff" enums:"admin,staff"`
 }

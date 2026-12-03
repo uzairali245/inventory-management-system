@@ -5,6 +5,8 @@ import (
 	"log/slog"
 	"net/http"
 
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+
 	"github.com/uzairali245/inventory-management-system/backend/internal/domain"
 	"github.com/uzairali245/inventory-management-system/backend/internal/handler"
 	"github.com/uzairali245/inventory-management-system/backend/internal/httpx"
@@ -22,6 +24,9 @@ type Deps struct {
 	Catalog     *handler.CatalogHandler
 	Stock       *handler.StockHandler
 	Reports     *handler.ReportHandler
+	// Swagger serves the generated API docs at /swagger/. The spec itself is
+	// registered by importing the docs package (see cmd/api).
+	Swagger bool
 }
 
 // New returns the fully wired root handler.
@@ -40,6 +45,12 @@ func New(d Deps) http.Handler {
 	// Ops (unversioned)
 	mux.HandleFunc("GET /healthz", d.Health.Healthz)
 	mux.HandleFunc("GET /readyz", d.Health.Readyz)
+	if d.Swagger {
+		mux.Handle("GET /swagger/", httpSwagger.Handler(
+			httpSwagger.URL("/swagger/doc.json"),
+			httpSwagger.PersistAuthorization(true), // keep the token across page reloads
+		))
+	}
 
 	// Sessions (public: authenticated by credentials or the refresh cookie)
 	mux.HandleFunc("POST /api/v1/sessions", d.Auth.Login)
