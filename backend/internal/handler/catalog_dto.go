@@ -21,15 +21,15 @@ type CategoryRequest struct {
 // CreateProductRequest is the body of POST /products.
 type CreateProductRequest struct {
 	Name        string           `json:"name" validate:"notblank,max=120" example:"Crinkle Crepe Khimar"`
-	Description string           `json:"description" validate:"max=2000"`
-	CategoryID  *uuid.UUID       `json:"category_id"`
+	Description string           `json:"description,omitempty" validate:"max=2000" binding:"optional"`
+	CategoryID  *uuid.UUID       `json:"category_id,omitempty" binding:"optional"`
 	Material    string           `json:"material" validate:"required,oneof=chiffon jersey modal silk cotton crepe satin viscose linen" enums:"chiffon,jersey,modal,silk,cotton,crepe,satin,viscose,linen" example:"crepe"`
 	Style       string           `json:"style" validate:"required,oneof=square rectangle instant underscarf khimar shawl" enums:"square,rectangle,instant,underscarf,khimar,shawl" example:"khimar"`
-	LengthCm    *int             `json:"length_cm" example:"120"`
-	WidthCm     *int             `json:"width_cm"`
-	BasePrice   *decimal.Decimal `json:"base_price" validate:"required" example:"19.99"`
-	CostPrice   *decimal.Decimal `json:"cost_price" example:"7.25"`
-	ImageURL    *string          `json:"image_url"`
+	LengthCm    *int             `json:"length_cm,omitempty" example:"120" binding:"optional"`
+	WidthCm     *int             `json:"width_cm,omitempty" binding:"optional"`
+	BasePrice   *decimal.Decimal `json:"base_price" validate:"required" example:"19.99" swaggertype:"string"`
+	CostPrice   *decimal.Decimal `json:"cost_price,omitempty" example:"7.25" binding:"optional" swaggertype:"string"`
+	ImageURL    *string          `json:"image_url,omitempty" binding:"optional"`
 }
 
 func (r *CreateProductRequest) validateExtra(f map[string]string) {
@@ -43,17 +43,17 @@ func (r *CreateProductRequest) validateExtra(f map[string]string) {
 // UpdateProductRequest is the body of PATCH /products/{id}. Omitted fields are
 // unchanged; category_id, length_cm, width_cm and image_url can be set to null.
 type UpdateProductRequest struct {
-	Name        *string             `json:"name" validate:"omitnil,notblank,max=120"`
-	Description *string             `json:"description" validate:"omitnil,max=2000"`
-	CategoryID  optional[uuid.UUID] `json:"category_id" swaggertype:"string" format:"uuid" extensions:"x-nullable"`
-	Material    *string             `json:"material" validate:"omitnil,oneof=chiffon jersey modal silk cotton crepe satin viscose linen" enums:"chiffon,jersey,modal,silk,cotton,crepe,satin,viscose,linen"`
-	Style       *string             `json:"style" validate:"omitnil,oneof=square rectangle instant underscarf khimar shawl" enums:"square,rectangle,instant,underscarf,khimar,shawl"`
-	LengthCm    optional[int]       `json:"length_cm" swaggertype:"integer" extensions:"x-nullable"`
-	WidthCm     optional[int]       `json:"width_cm" swaggertype:"integer" extensions:"x-nullable"`
-	BasePrice   *decimal.Decimal    `json:"base_price"`
-	CostPrice   *decimal.Decimal    `json:"cost_price"`
-	ImageURL    optional[string]    `json:"image_url" swaggertype:"string" extensions:"x-nullable"`
-	IsActive    *bool               `json:"is_active"`
+	Name        *string             `json:"name,omitempty" validate:"omitnil,notblank,max=120" binding:"optional"`
+	Description *string             `json:"description,omitempty" validate:"omitnil,max=2000" binding:"optional"`
+	CategoryID  optional[uuid.UUID] `json:"category_id,omitempty" swaggertype:"string" format:"uuid" extensions:"x-nullable" binding:"optional"`
+	Material    *string             `json:"material,omitempty" validate:"omitnil,oneof=chiffon jersey modal silk cotton crepe satin viscose linen" enums:"chiffon,jersey,modal,silk,cotton,crepe,satin,viscose,linen" binding:"optional"`
+	Style       *string             `json:"style,omitempty" validate:"omitnil,oneof=square rectangle instant underscarf khimar shawl" enums:"square,rectangle,instant,underscarf,khimar,shawl" binding:"optional"`
+	LengthCm    optional[int]       `json:"length_cm,omitempty" swaggertype:"integer" extensions:"x-nullable" binding:"optional"`
+	WidthCm     optional[int]       `json:"width_cm,omitempty" swaggertype:"integer" extensions:"x-nullable" binding:"optional"`
+	BasePrice   *decimal.Decimal    `json:"base_price,omitempty" binding:"optional" swaggertype:"string"`
+	CostPrice   *decimal.Decimal    `json:"cost_price,omitempty" binding:"optional" swaggertype:"string"`
+	ImageURL    optional[string]    `json:"image_url,omitempty" swaggertype:"string" extensions:"x-nullable" binding:"optional"`
+	IsActive    *bool               `json:"is_active,omitempty" binding:"optional"`
 }
 
 func (r *UpdateProductRequest) validateExtra(f map[string]string) {
@@ -70,9 +70,9 @@ type CreateVariantRequest struct {
 	ColourName    string           `json:"colour_name" validate:"notblank,max=50" example:"Dusty Rose"`
 	ColourHex     string           `json:"colour_hex" validate:"required,hex6" example:"#D8A7A7"`
 	SKU           string           `json:"sku" validate:"required,min=3,max=64,sku" example:"CRP-KH-DROSE"`
-	Barcode       string           `json:"barcode" validate:"omitempty,min=4,max=64,alphanum" example:"4006381333931"`
-	PriceOverride *decimal.Decimal `json:"price_override" example:"21.99"`
-	ReorderLevel  *int             `json:"reorder_level" validate:"omitnil,min=0,max=100000" example:"5"`
+	Barcode       string           `json:"barcode,omitempty" validate:"omitempty,min=4,max=64,alphanum" example:"4006381333931" binding:"optional"`
+	PriceOverride *decimal.Decimal `json:"price_override,omitempty" example:"21.99" binding:"optional" swaggertype:"string"`
+	ReorderLevel  *int             `json:"reorder_level,omitempty" validate:"omitnil,min=0,max=100000" example:"5" binding:"optional"`
 }
 
 func (r *CreateVariantRequest) validateExtra(f map[string]string) {
@@ -82,12 +82,12 @@ func (r *CreateVariantRequest) validateExtra(f map[string]string) {
 // UpdateVariantRequest is the body of PATCH /variants/{id}. price_override can
 // be set to null to fall back to the product's base price.
 type UpdateVariantRequest struct {
-	ColourName    *string                   `json:"colour_name" validate:"omitnil,notblank,max=50"`
-	ColourHex     *string                   `json:"colour_hex" validate:"omitnil,hex6"`
-	SKU           *string                   `json:"sku" validate:"omitnil,min=3,max=64,sku"`
-	Barcode       *string                   `json:"barcode" validate:"omitnil,min=4,max=64,alphanum"`
-	PriceOverride optional[decimal.Decimal] `json:"price_override" swaggertype:"string" example:"14.50" extensions:"x-nullable"`
-	ReorderLevel  *int                      `json:"reorder_level" validate:"omitnil,min=0,max=100000"`
+	ColourName    *string                   `json:"colour_name,omitempty" validate:"omitnil,notblank,max=50" binding:"optional"`
+	ColourHex     *string                   `json:"colour_hex,omitempty" validate:"omitnil,hex6" binding:"optional"`
+	SKU           *string                   `json:"sku,omitempty" validate:"omitnil,min=3,max=64,sku" binding:"optional"`
+	Barcode       *string                   `json:"barcode,omitempty" validate:"omitnil,min=4,max=64,alphanum" binding:"optional"`
+	PriceOverride optional[decimal.Decimal] `json:"price_override,omitempty" swaggertype:"string" example:"14.50" extensions:"x-nullable" binding:"optional"`
+	ReorderLevel  *int                      `json:"reorder_level,omitempty" validate:"omitnil,min=0,max=100000" binding:"optional"`
 }
 
 func (r *UpdateVariantRequest) validateExtra(f map[string]string) {
@@ -118,14 +118,14 @@ type ProductResponse struct {
 	ID          uuid.UUID    `json:"id"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
-	Category    *CategoryRef `json:"category"`
+	Category    *CategoryRef `json:"category" extensions:"x-nullable"`
 	Material    string       `json:"material"`
 	Style       string       `json:"style"`
-	LengthCm    *int         `json:"length_cm"`
-	WidthCm     *int         `json:"width_cm"`
+	LengthCm    *int         `json:"length_cm" extensions:"x-nullable"`
+	WidthCm     *int         `json:"width_cm" extensions:"x-nullable"`
 	BasePrice   Money        `json:"base_price"`
-	CostPrice   *Money       `json:"cost_price,omitempty"`
-	ImageURL    *string      `json:"image_url"`
+	CostPrice   *Money       `json:"cost_price,omitempty" binding:"optional"`
+	ImageURL    *string      `json:"image_url" extensions:"x-nullable"`
 	IsActive    bool         `json:"is_active"`
 	CreatedAt   time.Time    `json:"created_at"`
 	UpdatedAt   time.Time    `json:"updated_at"`
@@ -186,12 +186,12 @@ func toProductListItem(p domain.ProductListItem, admin bool) ProductListItemResp
 type VariantStockResponse struct {
 	ID            uuid.UUID `json:"id"`
 	ProductID     uuid.UUID `json:"product_id"`
-	ProductName   string    `json:"product_name,omitempty"`
+	ProductName   string    `json:"product_name,omitempty" binding:"optional"`
 	ColourName    string    `json:"colour_name"`
 	ColourHex     string    `json:"colour_hex"`
 	SKU           string    `json:"sku"`
 	Barcode       string    `json:"barcode"`
-	PriceOverride *Money    `json:"price_override"`
+	PriceOverride *Money    `json:"price_override" extensions:"x-nullable"`
 	UnitPrice     Money     `json:"unit_price"`
 	ReorderLevel  int       `json:"reorder_level"`
 	IsLowStock    bool      `json:"is_low_stock"`
@@ -202,7 +202,7 @@ type VariantStockResponse struct {
 	UnitsAdjusted int       `json:"units_adjusted"`
 	UnitsLeft     int       `json:"units_left"`
 	Revenue       Money     `json:"revenue"`
-	StockValue    *Money    `json:"stock_value,omitempty"`
+	StockValue    *Money    `json:"stock_value,omitempty" binding:"optional"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
@@ -238,7 +238,7 @@ type VariantResponse struct {
 	ColourHex       string    `json:"colour_hex"`
 	SKU             string    `json:"sku"`
 	Barcode         string    `json:"barcode"`
-	PriceOverride   *Money    `json:"price_override"`
+	PriceOverride   *Money    `json:"price_override" extensions:"x-nullable"`
 	UnitPrice       Money     `json:"unit_price"`
 	UnitsLeft       int       `json:"units_left"`
 	ReorderLevel    int       `json:"reorder_level"`

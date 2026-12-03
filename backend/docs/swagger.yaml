@@ -8,6 +8,9 @@ definitions:
         type: string
       name:
         type: string
+    required:
+    - id
+    - name
     type: object
   handler.CategoryRequest:
     properties:
@@ -15,6 +18,8 @@ definitions:
         example: Everyday
         maxLength: 50
         type: string
+    required:
+    - name
     type: object
   handler.CategoryResponse:
     properties:
@@ -24,6 +29,10 @@ definitions:
         type: string
       name:
         type: string
+    required:
+    - created_at
+    - id
+    - name
     type: object
   handler.ColourSwatch:
     properties:
@@ -37,6 +46,12 @@ definitions:
         type: boolean
       units_left:
         type: integer
+    required:
+    - colour_hex
+    - colour_name
+    - id
+    - is_low_stock
+    - units_left
     type: object
   handler.CreateMovementRequest:
     properties:
@@ -61,7 +76,7 @@ definitions:
         example: sale
         type: string
       unit_price:
-        type: number
+        type: string
       variant_id:
         type: string
     required:
@@ -98,25 +113,44 @@ definitions:
         type: string
       unit_price:
         type: string
+        x-nullable: true
       user_id:
         type: string
+        x-nullable: true
       user_name:
         type: string
+        x-nullable: true
       variant:
         $ref: '#/definitions/handler.StockLevel'
       variant_id:
         type: string
+    required:
+    - barcode
+    - colour_name
+    - created_at
+    - id
+    - note
+    - product_id
+    - product_name
+    - quantity
+    - sku
+    - type
+    - unit_price
+    - user_id
+    - user_name
+    - variant
+    - variant_id
     type: object
   handler.CreateProductRequest:
     properties:
       base_price:
-        example: 19.99
-        type: number
+        example: "19.99"
+        type: string
       category_id:
         type: string
       cost_price:
-        example: 7.25
-        type: number
+        example: "7.25"
+        type: string
       description:
         maxLength: 2000
         type: string
@@ -157,6 +191,7 @@ definitions:
     required:
     - base_price
     - material
+    - name
     - style
     type: object
   handler.CreateUserRequest:
@@ -182,6 +217,7 @@ definitions:
         type: string
     required:
     - email
+    - name
     - password
     type: object
   handler.CreateVariantRequest:
@@ -199,8 +235,8 @@ definitions:
         maxLength: 50
         type: string
       price_override:
-        example: 21.99
-        type: number
+        example: "21.99"
+        type: string
       reorder_level:
         example: 5
         maximum: 100000
@@ -213,6 +249,7 @@ definitions:
         type: string
     required:
     - colour_hex
+    - colour_name
     - sku
     type: object
   handler.DailySalesResponse:
@@ -224,6 +261,10 @@ definitions:
         type: string
       units_sold:
         type: integer
+    required:
+    - day
+    - revenue
+    - units_sold
     type: object
   handler.LoginRequest:
     properties:
@@ -251,6 +292,7 @@ definitions:
         type: string
       days_of_cover:
         type: integer
+        x-nullable: true
       product_id:
         type: string
       product_name:
@@ -267,6 +309,20 @@ definitions:
         type: integer
       variant_id:
         type: string
+    required:
+    - avg_daily_sales
+    - barcode
+    - colour_hex
+    - colour_name
+    - days_of_cover
+    - product_id
+    - product_name
+    - reorder_level
+    - sku
+    - suggested_order_qty
+    - units_left
+    - units_sold_30d
+    - variant_id
     type: object
   handler.MovementResponse:
     properties:
@@ -298,19 +354,39 @@ definitions:
         type: string
       unit_price:
         type: string
+        x-nullable: true
       user_id:
         type: string
+        x-nullable: true
       user_name:
         type: string
+        x-nullable: true
       variant_id:
         type: string
+    required:
+    - barcode
+    - colour_name
+    - created_at
+    - id
+    - note
+    - product_id
+    - product_name
+    - quantity
+    - sku
+    - type
+    - unit_price
+    - user_id
+    - user_name
+    - variant_id
     type: object
   handler.ProductDetailResponse:
     properties:
       base_price:
         type: string
       category:
-        $ref: '#/definitions/handler.CategoryRef'
+        allOf:
+        - $ref: '#/definitions/handler.CategoryRef'
+        x-nullable: true
       cost_price:
         type: string
       created_at:
@@ -321,10 +397,12 @@ definitions:
         type: string
       image_url:
         type: string
+        x-nullable: true
       is_active:
         type: boolean
       length_cm:
         type: integer
+        x-nullable: true
       material:
         type: string
       name:
@@ -339,13 +417,31 @@ definitions:
         type: array
       width_cm:
         type: integer
+        x-nullable: true
+    required:
+    - base_price
+    - category
+    - created_at
+    - description
+    - id
+    - image_url
+    - is_active
+    - length_cm
+    - material
+    - name
+    - style
+    - updated_at
+    - variants
+    - width_cm
     type: object
   handler.ProductListItemResponse:
     properties:
       base_price:
         type: string
       category:
-        $ref: '#/definitions/handler.CategoryRef'
+        allOf:
+        - $ref: '#/definitions/handler.CategoryRef'
+        x-nullable: true
       colours:
         items:
           $ref: '#/definitions/handler.ColourSwatch'
@@ -362,10 +458,12 @@ definitions:
         type: string
       image_url:
         type: string
+        x-nullable: true
       is_active:
         type: boolean
       length_cm:
         type: integer
+        x-nullable: true
       material:
         type: string
       name:
@@ -380,13 +478,34 @@ definitions:
         type: integer
       width_cm:
         type: integer
+        x-nullable: true
+    required:
+    - base_price
+    - category
+    - colours
+    - created_at
+    - description
+    - has_low_stock
+    - id
+    - image_url
+    - is_active
+    - length_cm
+    - material
+    - name
+    - style
+    - units_in_stock
+    - updated_at
+    - variant_count
+    - width_cm
     type: object
   handler.ProductResponse:
     properties:
       base_price:
         type: string
       category:
-        $ref: '#/definitions/handler.CategoryRef'
+        allOf:
+        - $ref: '#/definitions/handler.CategoryRef'
+        x-nullable: true
       cost_price:
         type: string
       created_at:
@@ -397,10 +516,12 @@ definitions:
         type: string
       image_url:
         type: string
+        x-nullable: true
       is_active:
         type: boolean
       length_cm:
         type: integer
+        x-nullable: true
       material:
         type: string
       name:
@@ -411,6 +532,21 @@ definitions:
         type: string
       width_cm:
         type: integer
+        x-nullable: true
+    required:
+    - base_price
+    - category
+    - created_at
+    - description
+    - id
+    - image_url
+    - is_active
+    - length_cm
+    - material
+    - name
+    - style
+    - updated_at
+    - width_cm
     type: object
   handler.SessionResponse:
     properties:
@@ -424,6 +560,12 @@ definitions:
         type: string
       user:
         $ref: '#/definitions/handler.UserResponse'
+    required:
+    - access_token
+    - expires_at
+    - expires_in
+    - token_type
+    - user
     type: object
   handler.StockLevel:
     properties:
@@ -441,6 +583,14 @@ definitions:
         type: string
       units_left:
         type: integer
+    required:
+    - colour_name
+    - id
+    - is_low_stock
+    - product_name
+    - reorder_level
+    - sku
+    - units_left
     type: object
   handler.SummaryResponse:
     properties:
@@ -464,6 +614,16 @@ definitions:
         type: integer
       units_sold_30d:
         type: integer
+    required:
+    - low_stock_count
+    - out_of_stock_count
+    - retail_value
+    - revenue_30d
+    - revenue_7d
+    - sku_count
+    - units_in_stock
+    - units_sold_30d
+    - units_sold_7d
     type: object
   handler.TopSellerResponse:
     properties:
@@ -485,17 +645,23 @@ definitions:
         type: integer
       variant_id:
         type: string
+    required:
+    - product_id
+    - product_name
+    - rank
+    - revenue
+    - units_sold
     type: object
   handler.UpdateProductRequest:
     properties:
       base_price:
-        type: number
+        type: string
       category_id:
         format: uuid
         type: string
         x-nullable: true
       cost_price:
-        type: number
+        type: string
       description:
         maxLength: 2000
         type: string
@@ -594,6 +760,13 @@ definitions:
         type: string
       updated_at:
         type: string
+    required:
+    - created_at
+    - email
+    - id
+    - name
+    - role
+    - updated_at
     type: object
   handler.VariantResponse:
     properties:
@@ -611,6 +784,7 @@ definitions:
         type: boolean
       price_override:
         type: string
+        x-nullable: true
       product_id:
         type: string
       product_is_active:
@@ -627,6 +801,22 @@ definitions:
         type: integer
       updated_at:
         type: string
+    required:
+    - barcode
+    - colour_hex
+    - colour_name
+    - created_at
+    - id
+    - is_low_stock
+    - price_override
+    - product_id
+    - product_is_active
+    - product_name
+    - reorder_level
+    - sku
+    - unit_price
+    - units_left
+    - updated_at
     type: object
   handler.VariantStockResponse:
     properties:
@@ -644,6 +834,7 @@ definitions:
         type: boolean
       price_override:
         type: string
+        x-nullable: true
       product_id:
         type: string
       product_name:
@@ -672,6 +863,26 @@ definitions:
         type: integer
       updated_at:
         type: string
+    required:
+    - barcode
+    - colour_hex
+    - colour_name
+    - created_at
+    - id
+    - is_low_stock
+    - price_override
+    - product_id
+    - reorder_level
+    - revenue
+    - sku
+    - unit_price
+    - units_adjusted
+    - units_damaged
+    - units_left
+    - units_received
+    - units_returned
+    - units_sold
+    - updated_at
     type: object
   httpx.APIError:
     properties:
@@ -680,56 +891,80 @@ definitions:
       details: {}
       message:
         type: string
+    required:
+    - code
+    - details
+    - message
     type: object
   httpx.DataResponse-handler_CategoryResponse:
     properties:
       data:
         $ref: '#/definitions/handler.CategoryResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_CreateMovementResponse:
     properties:
       data:
         $ref: '#/definitions/handler.CreateMovementResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_MovementResponse:
     properties:
       data:
         $ref: '#/definitions/handler.MovementResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_ProductDetailResponse:
     properties:
       data:
         $ref: '#/definitions/handler.ProductDetailResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_ProductResponse:
     properties:
       data:
         $ref: '#/definitions/handler.ProductResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_SessionResponse:
     properties:
       data:
         $ref: '#/definitions/handler.SessionResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_SummaryResponse:
     properties:
       data:
         $ref: '#/definitions/handler.SummaryResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_UserResponse:
     properties:
       data:
         $ref: '#/definitions/handler.UserResponse'
+    required:
+    - data
     type: object
   httpx.DataResponse-handler_VariantStockResponse:
     properties:
       data:
         $ref: '#/definitions/handler.VariantStockResponse'
+    required:
+    - data
     type: object
   httpx.ErrorBody:
     properties:
       error:
         $ref: '#/definitions/httpx.APIError'
+    required:
+    - error
     type: object
   httpx.ListResponse-handler_CategoryResponse:
     properties:
@@ -739,6 +974,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_DailySalesResponse:
     properties:
@@ -748,6 +986,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_LowStockResponse:
     properties:
@@ -757,6 +998,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_MovementResponse:
     properties:
@@ -766,6 +1010,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_ProductListItemResponse:
     properties:
@@ -775,6 +1022,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_TopSellerResponse:
     properties:
@@ -784,6 +1034,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_UserResponse:
     properties:
@@ -793,6 +1046,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_VariantResponse:
     properties:
@@ -802,6 +1058,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.ListResponse-handler_VariantStockResponse:
     properties:
@@ -811,6 +1070,9 @@ definitions:
         type: array
       meta:
         $ref: '#/definitions/httpx.Meta'
+    required:
+    - data
+    - meta
     type: object
   httpx.Meta:
     properties:
@@ -820,6 +1082,10 @@ definitions:
         type: integer
       total:
         type: integer
+    required:
+    - limit
+    - page
+    - total
     type: object
 info:
   contact: {}

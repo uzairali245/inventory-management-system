@@ -25,7 +25,7 @@ func NewReportHandler(svc ReportService) *ReportHandler {
 type SummaryResponse struct {
 	SKUCount        int    `json:"sku_count"`
 	UnitsInStock    int    `json:"units_in_stock"`
-	StockValue      *Money `json:"stock_value,omitempty"`
+	StockValue      *Money `json:"stock_value,omitempty" binding:"optional"`
 	RetailValue     Money  `json:"retail_value"`
 	LowStockCount   int    `json:"low_stock_count"`
 	OutOfStockCount int    `json:"out_of_stock_count"`
@@ -48,7 +48,7 @@ type LowStockResponse struct {
 	ReorderLevel      int       `json:"reorder_level"`
 	UnitsSold30d      int       `json:"units_sold_30d"`
 	AvgDailySales     float64   `json:"avg_daily_sales"`
-	DaysOfCover       *int      `json:"days_of_cover"`
+	DaysOfCover       *int      `json:"days_of_cover" extensions:"x-nullable"`
 	SuggestedOrderQty int       `json:"suggested_order_qty"`
 }
 
@@ -57,10 +57,10 @@ type TopSellerResponse struct {
 	Rank        int        `json:"rank"`
 	ProductID   uuid.UUID  `json:"product_id"`
 	ProductName string     `json:"product_name"`
-	VariantID   *uuid.UUID `json:"variant_id,omitempty"`
-	SKU         string     `json:"sku,omitempty"`
-	ColourName  string     `json:"colour_name,omitempty"`
-	ColourHex   string     `json:"colour_hex,omitempty"`
+	VariantID   *uuid.UUID `json:"variant_id,omitempty" binding:"optional"`
+	SKU         string     `json:"sku,omitempty" binding:"optional"`
+	ColourName  string     `json:"colour_name,omitempty" binding:"optional"`
+	ColourHex   string     `json:"colour_hex,omitempty" binding:"optional"`
 	UnitsSold   int        `json:"units_sold"`
 	Revenue     Money      `json:"revenue"`
 }

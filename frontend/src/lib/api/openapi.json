@@ -1,0 +1,3894 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "description": "Stock tracking for hijab designs and their colours: each colour has its own barcode, and the ledger records units received, sold and left.\n\n**Auth:** log in with `POST /sessions`, then click **Authorize** and enter `Bearer <access_token>`. Demo logins: `admin@example.com` / `Admin123!` and `staff@example.com` / `Staff123!`.\n\n**Conventions:** single resources are `{\"data\": {...}}`, collections are `{\"data\": [...], \"meta\": {\"page\", \"limit\", \"total\"}}`, errors are `{\"error\": {\"code\", \"message\", \"details\"}}`. Money is a string with two decimals. Units sold and revenue are net of returns.",
+        "title": "Hijab Inventory API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "paths": {
+        "/categories": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "List categories",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_CategoryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Duplicate name (any case): 409 `category_exists`.",
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Create a category",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CategoryRequest"
+                            }
+                        }
+                    },
+                    "description": "Category",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_CategoryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/categories/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Its products become uncategorised.",
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Delete a category",
+                "parameters": [
+                    {
+                        "description": "Category ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only.",
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Rename a category",
+                "parameters": [
+                    {
+                        "description": "Category ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CategoryRequest"
+                            }
+                        }
+                    },
+                    "description": "New name",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_CategoryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/movements": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Newest first.",
+                "tags": [
+                    "Movements"
+                ],
+                "summary": "List stock movements",
+                "parameters": [
+                    {
+                        "description": "Colour ID",
+                        "name": "variant_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Product ID",
+                        "name": "product_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Movement type",
+                        "name": "type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "restock",
+                                "sale",
+                                "return",
+                                "adjustment",
+                                "damaged"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "From (inclusive): date or RFC 3339",
+                        "name": "from",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "To (exclusive); a plain date includes that whole day",
+                        "name": "to",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Page (1-based)",
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_MovementResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Identify the colour by `variant_id` or `barcode`. `quantity` is a positive number of units (signed for `adjustment`). Staff may record sale, return and restock; adjustment and damaged are admin-only. Sales and returns default to the colour's current price. Overselling returns 409 `insufficient_stock` with `available` and `requested`; returning more than was sold returns 409 `return_exceeds_sales`.",
+                "tags": [
+                    "Movements"
+                ],
+                "summary": "Record a stock movement (incl. scan-and-sell)",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CreateMovementRequest"
+                            }
+                        }
+                    },
+                    "description": "Movement",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_CreateMovementResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/movements/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Movements"
+                ],
+                "summary": "Get a stock movement",
+                "parameters": [
+                    {
+                        "description": "Movement ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_MovementResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/products": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Each row includes its colour swatches and stock totals. `cost_price` is only included for admins.",
+                "tags": [
+                    "Products"
+                ],
+                "summary": "List products",
+                "parameters": [
+                    {
+                        "description": "Name search (typo-tolerant)",
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "description": "Material",
+                        "name": "material",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "chiffon",
+                                "jersey",
+                                "modal",
+                                "silk",
+                                "cotton",
+                                "crepe",
+                                "satin",
+                                "viscose",
+                                "linen"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "Style",
+                        "name": "style",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "square",
+                                "rectangle",
+                                "instant",
+                                "underscarf",
+                                "khimar",
+                                "shawl"
+                            ]
+                        }
+                    },
+                    {
+                        "description": "Category ID",
+                        "name": "category_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Only products with a colour at or below its reorder level",
+                        "name": "low_stock",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "Archive state",
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "archived",
+                                "all"
+                            ],
+                            "default": "active"
+                        }
+                    },
+                    {
+                        "description": "Sort order",
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "-name",
+                                "created_at",
+                                "-created_at",
+                                "base_price",
+                                "-base_price"
+                            ],
+                            "default": "name"
+                        }
+                    },
+                    {
+                        "description": "Page (1-based)",
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_ProductListItemResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Money may be sent as a string or a number.",
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Create a product",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CreateProductRequest"
+                            }
+                        }
+                    },
+                    "description": "Product",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_ProductResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/products/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Includes every colour's received / sold / returned / damaged / left and revenue. `cost_price` and `stock_value` are admin-only.",
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Get a product with per-colour stock",
+                "parameters": [
+                    {
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_ProductDetailResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Soft delete: hidden from the default list, history kept.",
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Archive a product",
+                "parameters": [
+                    {
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Omitted fields are unchanged; `null` clears `category_id`, `length_cm`, `width_cm` and `image_url`. `{\"is_active\": true}` restores an archived product.",
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Update a product",
+                "parameters": [
+                    {
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.UpdateProductRequest"
+                            }
+                        }
+                    },
+                    "description": "Fields to change",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_ProductResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/products/{id}/variants": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "List a product's colours with stock",
+                "parameters": [
+                    {
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_VariantStockResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Omit `barcode` to generate an in-store EAN-13 (200…). A 13-digit barcode must have a valid check digit. Conflicts: `sku_taken`, `barcode_taken`, `colour_exists`, `product_archived`.",
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "Add a colour to a product",
+                "parameters": [
+                    {
+                        "description": "Product ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CreateVariantRequest"
+                            }
+                        }
+                    },
+                    "description": "Colour",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_VariantStockResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/low-stock": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "suggested_order_qty = 30 days of demand + reorder level − units left (minimum 1). days_of_cover is null when nothing sold in the last 30 days.",
+                "tags": [
+                    "Reports"
+                ],
+                "summary": "Low-stock colours with reorder advice",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_LowStockResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/sales-by-day": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "One zero-filled row per UTC day, ending today.",
+                "tags": [
+                    "Reports"
+                ],
+                "summary": "Daily sales series",
+                "parameters": [
+                    {
+                        "description": "Reporting window",
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "7d",
+                                "30d",
+                                "90d",
+                                "365d"
+                            ],
+                            "default": "30d"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_DailySalesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/summary": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "`stock_value` (at cost) is admin-only.",
+                "tags": [
+                    "Reports"
+                ],
+                "summary": "Dashboard summary",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_SummaryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reports/top-sellers": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Reports"
+                ],
+                "summary": "Top sellers",
+                "parameters": [
+                    {
+                        "description": "Reporting window",
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "7d",
+                                "30d",
+                                "90d",
+                                "365d"
+                            ],
+                            "default": "30d"
+                        }
+                    },
+                    {
+                        "description": "Grouping",
+                        "name": "group_by",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "product",
+                                "colour"
+                            ],
+                            "default": "product"
+                        }
+                    },
+                    {
+                        "description": "How many",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_TopSellerResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions": {
+            "post": {
+                "description": "Returns a 15-minute access token and sets the refresh token as an httpOnly cookie (`ims_refresh`, path `/api/v1/sessions`). Wrong password and unknown email return the same 401.",
+                "tags": [
+                    "Sessions"
+                ],
+                "summary": "Log in",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.LoginRequest"
+                            }
+                        }
+                    },
+                    "description": "Credentials",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_SessionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/current": {
+            "delete": {
+                "description": "Revokes the refresh token in the cookie and clears it. Idempotent.",
+                "tags": [
+                    "Sessions"
+                ],
+                "summary": "Log out",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/sessions/refresh": {
+            "post": {
+                "description": "Uses the `ims_refresh` cookie. The old refresh token stops working; replaying it revokes every session of that user (401 `refresh_token_reused`).",
+                "tags": [
+                    "Sessions"
+                ],
+                "summary": "Rotate the refresh token",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_SessionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Newest first.",
+                "tags": [
+                    "Users"
+                ],
+                "summary": "List users",
+                "parameters": [
+                    {
+                        "description": "Page (1-based)",
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Role defaults to staff. Duplicate email: 409 `email_taken`.",
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Create a user",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.CreateUserRequest"
+                            }
+                        }
+                    },
+                    "description": "New user",
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Current user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only.",
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Get a user",
+                "parameters": [
+                    {
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Admins cannot delete themselves. Their stock movements are kept.",
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Delete a user",
+                "parameters": [
+                    {
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Omitted fields are unchanged. Admins cannot change their own role. Changing the password or role ends that user's sessions.",
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Update a user",
+                "parameters": [
+                    {
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.UpdateUserRequest"
+                            }
+                        }
+                    },
+                    "description": "Fields to change",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_UserResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/variants": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "`?barcode=` returns 0 or 1 colour: this is the scan lookup.",
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "Search colours (barcode scan lookup)",
+                "parameters": [
+                    {
+                        "description": "Exact barcode",
+                        "name": "barcode",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Exact SKU (case-insensitive)",
+                        "name": "sku",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Colour name contains",
+                        "name": "colour",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Product ID",
+                        "name": "product_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Only colours at or below their reorder level",
+                        "name": "low_stock",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "description": "Page (1-based)",
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_VariantResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/variants/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "`stock_value` is admin-only.",
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "Get a colour with stock figures",
+                "parameters": [
+                    {
+                        "description": "Variant ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_VariantStockResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. A colour with stock history cannot be deleted: 409 `variant_has_history`.",
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "Delete a colour",
+                "parameters": [
+                    {
+                        "description": "Variant ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Admin only. Stock levels only change through movements. `null` clears `price_override`.",
+                "tags": [
+                    "Variants"
+                ],
+                "summary": "Update a colour",
+                "parameters": [
+                    {
+                        "description": "Variant ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/handler.UpdateVariantRequest"
+                            }
+                        }
+                    },
+                    "description": "Fields to change",
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.DataResponse-handler_VariantStockResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Wrong role",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict (see error.code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/variants/{id}/movements": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "Movements"
+                ],
+                "summary": "A colour's stock history",
+                "parameters": [
+                    {
+                        "description": "Variant ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    },
+                    {
+                        "description": "Page (1-based)",
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "description": "Items per page",
+                        "name": "limit",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ListResponse-handler_MovementResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in, or token invalid/expired",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (see error.details)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/httpx.ErrorBody"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "/api/v1"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "BearerAuth": {
+                "description": "Enter \"Bearer \" followed by the access token from POST /sessions.",
+                "type": "apiKey",
+                "name": "Authorization",
+                "in": "header"
+            }
+        },
+        "schemas": {
+            "handler.CategoryRef": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.CategoryRequest": {
+                "type": "object",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "example": "Everyday"
+                    }
+                }
+            },
+            "handler.CategoryResponse": {
+                "type": "object",
+                "required": [
+                    "created_at",
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.ColourSwatch": {
+                "type": "object",
+                "required": [
+                    "colour_hex",
+                    "colour_name",
+                    "id",
+                    "is_low_stock",
+                    "units_left"
+                ],
+                "properties": {
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "is_low_stock": {
+                        "type": "boolean"
+                    },
+                    "units_left": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "handler.CreateMovementRequest": {
+                "type": "object",
+                "required": [
+                    "quantity",
+                    "type"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 4,
+                        "example": "5012345000015"
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 500
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "restock",
+                            "sale",
+                            "return",
+                            "adjustment",
+                            "damaged"
+                        ],
+                        "example": "sale"
+                    },
+                    "unit_price": {
+                        "type": "string"
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.CreateMovementResponse": {
+                "type": "object",
+                "required": [
+                    "barcode",
+                    "colour_name",
+                    "created_at",
+                    "id",
+                    "note",
+                    "product_id",
+                    "product_name",
+                    "quantity",
+                    "sku",
+                    "type",
+                    "unit_price",
+                    "user_id",
+                    "user_name",
+                    "variant",
+                    "variant_id"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "restock",
+                            "sale",
+                            "return",
+                            "adjustment",
+                            "damaged"
+                        ]
+                    },
+                    "unit_price": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "variant": {
+                        "$ref": "#/components/schemas/handler.StockLevel"
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.CreateProductRequest": {
+                "type": "object",
+                "required": [
+                    "base_price",
+                    "material",
+                    "name",
+                    "style"
+                ],
+                "properties": {
+                    "base_price": {
+                        "type": "string",
+                        "example": "19.99"
+                    },
+                    "category_id": {
+                        "type": "string"
+                    },
+                    "cost_price": {
+                        "type": "string",
+                        "example": "7.25"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "image_url": {
+                        "type": "string"
+                    },
+                    "length_cm": {
+                        "type": "integer",
+                        "example": 120
+                    },
+                    "material": {
+                        "type": "string",
+                        "enum": [
+                            "chiffon",
+                            "jersey",
+                            "modal",
+                            "silk",
+                            "cotton",
+                            "crepe",
+                            "satin",
+                            "viscose",
+                            "linen"
+                        ],
+                        "example": "crepe"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120,
+                        "example": "Crinkle Crepe Khimar"
+                    },
+                    "style": {
+                        "type": "string",
+                        "enum": [
+                            "square",
+                            "rectangle",
+                            "instant",
+                            "underscarf",
+                            "khimar",
+                            "shawl"
+                        ],
+                        "example": "khimar"
+                    },
+                    "width_cm": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "handler.CreateUserRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "name",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "maxLength": 254,
+                        "example": "new.staff@example.com"
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "example": "New Staff"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 8,
+                        "example": "Password-123"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "staff"
+                        ],
+                        "example": "staff"
+                    }
+                }
+            },
+            "handler.CreateVariantRequest": {
+                "type": "object",
+                "required": [
+                    "colour_hex",
+                    "colour_name",
+                    "sku"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 4,
+                        "example": "4006381333931"
+                    },
+                    "colour_hex": {
+                        "type": "string",
+                        "example": "#D8A7A7"
+                    },
+                    "colour_name": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "example": "Dusty Rose"
+                    },
+                    "price_override": {
+                        "type": "string",
+                        "example": "21.99"
+                    },
+                    "reorder_level": {
+                        "type": "integer",
+                        "maximum": 100000,
+                        "minimum": 0,
+                        "example": 5
+                    },
+                    "sku": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 3,
+                        "example": "CRP-KH-DROSE"
+                    }
+                }
+            },
+            "handler.DailySalesResponse": {
+                "type": "object",
+                "required": [
+                    "day",
+                    "revenue",
+                    "units_sold"
+                ],
+                "properties": {
+                    "day": {
+                        "description": "YYYY-MM-DD (UTC)",
+                        "type": "string"
+                    },
+                    "revenue": {
+                        "type": "string"
+                    },
+                    "units_sold": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "handler.LoginRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "maxLength": 254,
+                        "example": "admin@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "example": "Admin123!"
+                    }
+                }
+            },
+            "handler.LowStockResponse": {
+                "type": "object",
+                "required": [
+                    "avg_daily_sales",
+                    "barcode",
+                    "colour_hex",
+                    "colour_name",
+                    "days_of_cover",
+                    "product_id",
+                    "product_name",
+                    "reorder_level",
+                    "sku",
+                    "suggested_order_qty",
+                    "units_left",
+                    "units_sold_30d",
+                    "variant_id"
+                ],
+                "properties": {
+                    "avg_daily_sales": {
+                        "type": "number"
+                    },
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "days_of_cover": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "reorder_level": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "suggested_order_qty": {
+                        "type": "integer"
+                    },
+                    "units_left": {
+                        "type": "integer"
+                    },
+                    "units_sold_30d": {
+                        "type": "integer"
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.MovementResponse": {
+                "type": "object",
+                "required": [
+                    "barcode",
+                    "colour_name",
+                    "created_at",
+                    "id",
+                    "note",
+                    "product_id",
+                    "product_name",
+                    "quantity",
+                    "sku",
+                    "type",
+                    "unit_price",
+                    "user_id",
+                    "user_name",
+                    "variant_id"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "restock",
+                            "sale",
+                            "return",
+                            "adjustment",
+                            "damaged"
+                        ]
+                    },
+                    "unit_price": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "user_name": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.ProductDetailResponse": {
+                "type": "object",
+                "required": [
+                    "base_price",
+                    "category",
+                    "created_at",
+                    "description",
+                    "id",
+                    "image_url",
+                    "is_active",
+                    "length_cm",
+                    "material",
+                    "name",
+                    "style",
+                    "updated_at",
+                    "variants",
+                    "width_cm"
+                ],
+                "properties": {
+                    "base_price": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/handler.CategoryRef"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "cost_price": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "length_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "material": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "style": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    },
+                    "variants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.VariantStockResponse"
+                        }
+                    },
+                    "width_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                }
+            },
+            "handler.ProductListItemResponse": {
+                "type": "object",
+                "required": [
+                    "base_price",
+                    "category",
+                    "colours",
+                    "created_at",
+                    "description",
+                    "has_low_stock",
+                    "id",
+                    "image_url",
+                    "is_active",
+                    "length_cm",
+                    "material",
+                    "name",
+                    "style",
+                    "units_in_stock",
+                    "updated_at",
+                    "variant_count",
+                    "width_cm"
+                ],
+                "properties": {
+                    "base_price": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/handler.CategoryRef"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "colours": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.ColourSwatch"
+                        }
+                    },
+                    "cost_price": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "has_low_stock": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "length_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "material": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "style": {
+                        "type": "string"
+                    },
+                    "units_in_stock": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    },
+                    "variant_count": {
+                        "type": "integer"
+                    },
+                    "width_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                }
+            },
+            "handler.ProductResponse": {
+                "type": "object",
+                "required": [
+                    "base_price",
+                    "category",
+                    "created_at",
+                    "description",
+                    "id",
+                    "image_url",
+                    "is_active",
+                    "length_cm",
+                    "material",
+                    "name",
+                    "style",
+                    "updated_at",
+                    "width_cm"
+                ],
+                "properties": {
+                    "base_price": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/handler.CategoryRef"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "cost_price": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "length_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "material": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "style": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    },
+                    "width_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                }
+            },
+            "handler.SessionResponse": {
+                "type": "object",
+                "required": [
+                    "access_token",
+                    "expires_at",
+                    "expires_in",
+                    "token_type",
+                    "user"
+                ],
+                "properties": {
+                    "access_token": {
+                        "type": "string"
+                    },
+                    "expires_at": {
+                        "type": "string"
+                    },
+                    "expires_in": {
+                        "type": "integer"
+                    },
+                    "token_type": {
+                        "type": "string"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/handler.UserResponse"
+                    }
+                }
+            },
+            "handler.StockLevel": {
+                "type": "object",
+                "required": [
+                    "colour_name",
+                    "id",
+                    "is_low_stock",
+                    "product_name",
+                    "reorder_level",
+                    "sku",
+                    "units_left"
+                ],
+                "properties": {
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "is_low_stock": {
+                        "type": "boolean"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "reorder_level": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "units_left": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "handler.SummaryResponse": {
+                "type": "object",
+                "required": [
+                    "low_stock_count",
+                    "out_of_stock_count",
+                    "retail_value",
+                    "revenue_30d",
+                    "revenue_7d",
+                    "sku_count",
+                    "units_in_stock",
+                    "units_sold_30d",
+                    "units_sold_7d"
+                ],
+                "properties": {
+                    "low_stock_count": {
+                        "type": "integer"
+                    },
+                    "out_of_stock_count": {
+                        "type": "integer"
+                    },
+                    "retail_value": {
+                        "type": "string"
+                    },
+                    "revenue_30d": {
+                        "type": "string"
+                    },
+                    "revenue_7d": {
+                        "type": "string"
+                    },
+                    "sku_count": {
+                        "type": "integer"
+                    },
+                    "stock_value": {
+                        "type": "string"
+                    },
+                    "units_in_stock": {
+                        "type": "integer"
+                    },
+                    "units_sold_30d": {
+                        "type": "integer"
+                    },
+                    "units_sold_7d": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "handler.TopSellerResponse": {
+                "type": "object",
+                "required": [
+                    "product_id",
+                    "product_name",
+                    "rank",
+                    "revenue",
+                    "units_sold"
+                ],
+                "properties": {
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "rank": {
+                        "type": "integer"
+                    },
+                    "revenue": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "units_sold": {
+                        "type": "integer"
+                    },
+                    "variant_id": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.UpdateProductRequest": {
+                "type": "object",
+                "properties": {
+                    "base_price": {
+                        "type": "string"
+                    },
+                    "category_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                    },
+                    "cost_price": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 2000
+                    },
+                    "image_url": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "length_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "material": {
+                        "type": "string",
+                        "enum": [
+                            "chiffon",
+                            "jersey",
+                            "modal",
+                            "silk",
+                            "cotton",
+                            "crepe",
+                            "satin",
+                            "viscose",
+                            "linen"
+                        ]
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "style": {
+                        "type": "string",
+                        "enum": [
+                            "square",
+                            "rectangle",
+                            "instant",
+                            "underscarf",
+                            "khimar",
+                            "shawl"
+                        ]
+                    },
+                    "width_cm": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                }
+            },
+            "handler.UpdateUserRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "maxLength": 254
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72,
+                        "minLength": 8
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "staff"
+                        ]
+                    }
+                }
+            },
+            "handler.UpdateVariantRequest": {
+                "type": "object",
+                "properties": {
+                    "barcode": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 4
+                    },
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "price_override": {
+                        "type": "string",
+                        "example": "14.50",
+                        "nullable": true
+                    },
+                    "reorder_level": {
+                        "type": "integer",
+                        "maximum": 100000,
+                        "minimum": 0
+                    },
+                    "sku": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "minLength": 3
+                    }
+                }
+            },
+            "handler.UserResponse": {
+                "type": "object",
+                "required": [
+                    "created_at",
+                    "email",
+                    "id",
+                    "name",
+                    "role",
+                    "updated_at"
+                ],
+                "properties": {
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "admin",
+                            "staff"
+                        ]
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.VariantResponse": {
+                "type": "object",
+                "required": [
+                    "barcode",
+                    "colour_hex",
+                    "colour_name",
+                    "created_at",
+                    "id",
+                    "is_low_stock",
+                    "price_override",
+                    "product_id",
+                    "product_is_active",
+                    "product_name",
+                    "reorder_level",
+                    "sku",
+                    "unit_price",
+                    "units_left",
+                    "updated_at"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "is_low_stock": {
+                        "type": "boolean"
+                    },
+                    "price_override": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_is_active": {
+                        "type": "boolean"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "reorder_level": {
+                        "type": "integer"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "unit_price": {
+                        "type": "string"
+                    },
+                    "units_left": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "handler.VariantStockResponse": {
+                "type": "object",
+                "required": [
+                    "barcode",
+                    "colour_hex",
+                    "colour_name",
+                    "created_at",
+                    "id",
+                    "is_low_stock",
+                    "price_override",
+                    "product_id",
+                    "reorder_level",
+                    "revenue",
+                    "sku",
+                    "unit_price",
+                    "units_adjusted",
+                    "units_damaged",
+                    "units_left",
+                    "units_received",
+                    "units_returned",
+                    "units_sold",
+                    "updated_at"
+                ],
+                "properties": {
+                    "barcode": {
+                        "type": "string"
+                    },
+                    "colour_hex": {
+                        "type": "string"
+                    },
+                    "colour_name": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "is_low_stock": {
+                        "type": "boolean"
+                    },
+                    "price_override": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "product_id": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "reorder_level": {
+                        "type": "integer"
+                    },
+                    "revenue": {
+                        "type": "string"
+                    },
+                    "sku": {
+                        "type": "string"
+                    },
+                    "stock_value": {
+                        "type": "string"
+                    },
+                    "unit_price": {
+                        "type": "string"
+                    },
+                    "units_adjusted": {
+                        "type": "integer"
+                    },
+                    "units_damaged": {
+                        "type": "integer"
+                    },
+                    "units_left": {
+                        "type": "integer"
+                    },
+                    "units_received": {
+                        "type": "integer"
+                    },
+                    "units_returned": {
+                        "type": "integer"
+                    },
+                    "units_sold": {
+                        "type": "integer"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                }
+            },
+            "httpx.APIError": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "details",
+                    "message"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "details": {},
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_CategoryResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.CategoryResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_CreateMovementResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.CreateMovementResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_MovementResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.MovementResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_ProductDetailResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.ProductDetailResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_ProductResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.ProductResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_SessionResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.SessionResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_SummaryResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.SummaryResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_UserResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.UserResponse"
+                    }
+                }
+            },
+            "httpx.DataResponse-handler_VariantStockResponse": {
+                "type": "object",
+                "required": [
+                    "data"
+                ],
+                "properties": {
+                    "data": {
+                        "$ref": "#/components/schemas/handler.VariantStockResponse"
+                    }
+                }
+            },
+            "httpx.ErrorBody": {
+                "type": "object",
+                "required": [
+                    "error"
+                ],
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/httpx.APIError"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_CategoryResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.CategoryResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_DailySalesResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.DailySalesResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_LowStockResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.LowStockResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_MovementResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.MovementResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_ProductListItemResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.ProductListItemResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_TopSellerResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.TopSellerResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_UserResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.UserResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_VariantResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.VariantResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.ListResponse-handler_VariantStockResponse": {
+                "type": "object",
+                "required": [
+                    "data",
+                    "meta"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/handler.VariantStockResponse"
+                        }
+                    },
+                    "meta": {
+                        "$ref": "#/components/schemas/httpx.Meta"
+                    }
+                }
+            },
+            "httpx.Meta": {
+                "type": "object",
+                "required": [
+                    "limit",
+                    "page",
+                    "total"
+                ],
+                "properties": {
+                    "limit": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                }
+            }
+        }
+    }
+}

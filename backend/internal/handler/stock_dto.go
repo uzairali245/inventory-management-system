@@ -15,12 +15,12 @@ const maxMovementQty = 100000
 // by variant_id or by barcode (scan), not both. quantity is a positive number
 // of units, except for adjustments where it is a signed correction.
 type CreateMovementRequest struct {
-	VariantID *uuid.UUID       `json:"variant_id"`
-	Barcode   *string          `json:"barcode" validate:"omitnil,min=4,max=64,alphanum" example:"5012345000015"`
+	VariantID *uuid.UUID       `json:"variant_id,omitempty" binding:"optional"`
+	Barcode   *string          `json:"barcode,omitempty" validate:"omitnil,min=4,max=64,alphanum" example:"5012345000015" binding:"optional"`
 	Type      string           `json:"type" validate:"required,oneof=restock sale return adjustment damaged" enums:"restock,sale,return,adjustment,damaged" example:"sale"`
 	Quantity  *int             `json:"quantity" validate:"required" example:"1"`
-	UnitPrice *decimal.Decimal `json:"unit_price"`
-	Note      string           `json:"note" validate:"max=500"`
+	UnitPrice *decimal.Decimal `json:"unit_price,omitempty" binding:"optional" swaggertype:"string"`
+	Note      string           `json:"note,omitempty" validate:"max=500" binding:"optional"`
 }
 
 func (r *CreateMovementRequest) validateExtra(f map[string]string) {
@@ -45,7 +45,7 @@ type MovementResponse struct {
 	ID          uuid.UUID  `json:"id"`
 	Type        string     `json:"type" enums:"restock,sale,return,adjustment,damaged"`
 	Quantity    int        `json:"quantity"`
-	UnitPrice   *Money     `json:"unit_price"`
+	UnitPrice   *Money     `json:"unit_price" extensions:"x-nullable"`
 	Note        string     `json:"note"`
 	VariantID   uuid.UUID  `json:"variant_id"`
 	SKU         string     `json:"sku"`
@@ -53,8 +53,8 @@ type MovementResponse struct {
 	Barcode     string     `json:"barcode"`
 	ProductID   uuid.UUID  `json:"product_id"`
 	ProductName string     `json:"product_name"`
-	UserID      *uuid.UUID `json:"user_id"`
-	UserName    *string    `json:"user_name"`
+	UserID      *uuid.UUID `json:"user_id" extensions:"x-nullable"`
+	UserName    *string    `json:"user_name" extensions:"x-nullable"`
 	CreatedAt   time.Time  `json:"created_at"`
 }
 

@@ -1897,6 +1897,10 @@ const docTemplate = `{
     "definitions": {
         "handler.CategoryRef": {
             "type": "object",
+            "required": [
+                "id",
+                "name"
+            ],
             "properties": {
                 "id": {
                     "type": "string"
@@ -1908,6 +1912,9 @@ const docTemplate = `{
         },
         "handler.CategoryRequest": {
             "type": "object",
+            "required": [
+                "name"
+            ],
             "properties": {
                 "name": {
                     "type": "string",
@@ -1918,6 +1925,11 @@ const docTemplate = `{
         },
         "handler.CategoryResponse": {
             "type": "object",
+            "required": [
+                "created_at",
+                "id",
+                "name"
+            ],
             "properties": {
                 "created_at": {
                     "type": "string"
@@ -1932,6 +1944,13 @@ const docTemplate = `{
         },
         "handler.ColourSwatch": {
             "type": "object",
+            "required": [
+                "colour_hex",
+                "colour_name",
+                "id",
+                "is_low_stock",
+                "units_left"
+            ],
             "properties": {
                 "colour_hex": {
                     "type": "string"
@@ -1983,7 +2002,7 @@ const docTemplate = `{
                     "example": "sale"
                 },
                 "unit_price": {
-                    "type": "number"
+                    "type": "string"
                 },
                 "variant_id": {
                     "type": "string"
@@ -1992,6 +2011,23 @@ const docTemplate = `{
         },
         "handler.CreateMovementResponse": {
             "type": "object",
+            "required": [
+                "barcode",
+                "colour_name",
+                "created_at",
+                "id",
+                "note",
+                "product_id",
+                "product_name",
+                "quantity",
+                "sku",
+                "type",
+                "unit_price",
+                "user_id",
+                "user_name",
+                "variant",
+                "variant_id"
+            ],
             "properties": {
                 "barcode": {
                     "type": "string"
@@ -2031,13 +2067,16 @@ const docTemplate = `{
                     ]
                 },
                 "unit_price": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "user_id": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "user_name": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "variant": {
                     "$ref": "#/definitions/handler.StockLevel"
@@ -2052,19 +2091,20 @@ const docTemplate = `{
             "required": [
                 "base_price",
                 "material",
+                "name",
                 "style"
             ],
             "properties": {
                 "base_price": {
-                    "type": "number",
-                    "example": 19.99
+                    "type": "string",
+                    "example": "19.99"
                 },
                 "category_id": {
                     "type": "string"
                 },
                 "cost_price": {
-                    "type": "number",
-                    "example": 7.25
+                    "type": "string",
+                    "example": "7.25"
                 },
                 "description": {
                     "type": "string",
@@ -2118,6 +2158,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "email",
+                "name",
                 "password"
             ],
             "properties": {
@@ -2151,6 +2192,7 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "colour_hex",
+                "colour_name",
                 "sku"
             ],
             "properties": {
@@ -2170,8 +2212,8 @@ const docTemplate = `{
                     "example": "Dusty Rose"
                 },
                 "price_override": {
-                    "type": "number",
-                    "example": 21.99
+                    "type": "string",
+                    "example": "21.99"
                 },
                 "reorder_level": {
                     "type": "integer",
@@ -2189,6 +2231,11 @@ const docTemplate = `{
         },
         "handler.DailySalesResponse": {
             "type": "object",
+            "required": [
+                "day",
+                "revenue",
+                "units_sold"
+            ],
             "properties": {
                 "day": {
                     "description": "YYYY-MM-DD (UTC)",
@@ -2223,6 +2270,21 @@ const docTemplate = `{
         },
         "handler.LowStockResponse": {
             "type": "object",
+            "required": [
+                "avg_daily_sales",
+                "barcode",
+                "colour_hex",
+                "colour_name",
+                "days_of_cover",
+                "product_id",
+                "product_name",
+                "reorder_level",
+                "sku",
+                "suggested_order_qty",
+                "units_left",
+                "units_sold_30d",
+                "variant_id"
+            ],
             "properties": {
                 "avg_daily_sales": {
                     "type": "number"
@@ -2237,7 +2299,8 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "days_of_cover": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 },
                 "product_id": {
                     "type": "string"
@@ -2267,6 +2330,22 @@ const docTemplate = `{
         },
         "handler.MovementResponse": {
             "type": "object",
+            "required": [
+                "barcode",
+                "colour_name",
+                "created_at",
+                "id",
+                "note",
+                "product_id",
+                "product_name",
+                "quantity",
+                "sku",
+                "type",
+                "unit_price",
+                "user_id",
+                "user_name",
+                "variant_id"
+            ],
             "properties": {
                 "barcode": {
                     "type": "string"
@@ -2306,13 +2385,16 @@ const docTemplate = `{
                     ]
                 },
                 "unit_price": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "user_id": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "user_name": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "variant_id": {
                     "type": "string"
@@ -2321,12 +2403,33 @@ const docTemplate = `{
         },
         "handler.ProductDetailResponse": {
             "type": "object",
+            "required": [
+                "base_price",
+                "category",
+                "created_at",
+                "description",
+                "id",
+                "image_url",
+                "is_active",
+                "length_cm",
+                "material",
+                "name",
+                "style",
+                "updated_at",
+                "variants",
+                "width_cm"
+            ],
             "properties": {
                 "base_price": {
                     "type": "string"
                 },
                 "category": {
-                    "$ref": "#/definitions/handler.CategoryRef"
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/handler.CategoryRef"
+                        }
+                    ],
+                    "x-nullable": true
                 },
                 "cost_price": {
                     "type": "string"
@@ -2341,13 +2444,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "image_url": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "is_active": {
                     "type": "boolean"
                 },
                 "length_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 },
                 "material": {
                     "type": "string"
@@ -2368,18 +2473,43 @@ const docTemplate = `{
                     }
                 },
                 "width_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 }
             }
         },
         "handler.ProductListItemResponse": {
             "type": "object",
+            "required": [
+                "base_price",
+                "category",
+                "colours",
+                "created_at",
+                "description",
+                "has_low_stock",
+                "id",
+                "image_url",
+                "is_active",
+                "length_cm",
+                "material",
+                "name",
+                "style",
+                "units_in_stock",
+                "updated_at",
+                "variant_count",
+                "width_cm"
+            ],
             "properties": {
                 "base_price": {
                     "type": "string"
                 },
                 "category": {
-                    "$ref": "#/definitions/handler.CategoryRef"
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/handler.CategoryRef"
+                        }
+                    ],
+                    "x-nullable": true
                 },
                 "colours": {
                     "type": "array",
@@ -2403,13 +2533,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "image_url": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "is_active": {
                     "type": "boolean"
                 },
                 "length_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 },
                 "material": {
                     "type": "string"
@@ -2430,18 +2562,39 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "width_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 }
             }
         },
         "handler.ProductResponse": {
             "type": "object",
+            "required": [
+                "base_price",
+                "category",
+                "created_at",
+                "description",
+                "id",
+                "image_url",
+                "is_active",
+                "length_cm",
+                "material",
+                "name",
+                "style",
+                "updated_at",
+                "width_cm"
+            ],
             "properties": {
                 "base_price": {
                     "type": "string"
                 },
                 "category": {
-                    "$ref": "#/definitions/handler.CategoryRef"
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/handler.CategoryRef"
+                        }
+                    ],
+                    "x-nullable": true
                 },
                 "cost_price": {
                     "type": "string"
@@ -2456,13 +2609,15 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "image_url": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "is_active": {
                     "type": "boolean"
                 },
                 "length_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 },
                 "material": {
                     "type": "string"
@@ -2477,12 +2632,20 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "width_cm": {
-                    "type": "integer"
+                    "type": "integer",
+                    "x-nullable": true
                 }
             }
         },
         "handler.SessionResponse": {
             "type": "object",
+            "required": [
+                "access_token",
+                "expires_at",
+                "expires_in",
+                "token_type",
+                "user"
+            ],
             "properties": {
                 "access_token": {
                     "type": "string"
@@ -2503,6 +2666,15 @@ const docTemplate = `{
         },
         "handler.StockLevel": {
             "type": "object",
+            "required": [
+                "colour_name",
+                "id",
+                "is_low_stock",
+                "product_name",
+                "reorder_level",
+                "sku",
+                "units_left"
+            ],
             "properties": {
                 "colour_name": {
                     "type": "string"
@@ -2529,6 +2701,17 @@ const docTemplate = `{
         },
         "handler.SummaryResponse": {
             "type": "object",
+            "required": [
+                "low_stock_count",
+                "out_of_stock_count",
+                "retail_value",
+                "revenue_30d",
+                "revenue_7d",
+                "sku_count",
+                "units_in_stock",
+                "units_sold_30d",
+                "units_sold_7d"
+            ],
             "properties": {
                 "low_stock_count": {
                     "type": "integer"
@@ -2564,6 +2747,13 @@ const docTemplate = `{
         },
         "handler.TopSellerResponse": {
             "type": "object",
+            "required": [
+                "product_id",
+                "product_name",
+                "rank",
+                "revenue",
+                "units_sold"
+            ],
             "properties": {
                 "colour_hex": {
                     "type": "string"
@@ -2598,7 +2788,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "base_price": {
-                    "type": "number"
+                    "type": "string"
                 },
                 "category_id": {
                     "type": "string",
@@ -2606,7 +2796,7 @@ const docTemplate = `{
                     "x-nullable": true
                 },
                 "cost_price": {
-                    "type": "number"
+                    "type": "string"
                 },
                 "description": {
                     "type": "string",
@@ -2717,6 +2907,14 @@ const docTemplate = `{
         },
         "handler.UserResponse": {
             "type": "object",
+            "required": [
+                "created_at",
+                "email",
+                "id",
+                "name",
+                "role",
+                "updated_at"
+            ],
             "properties": {
                 "created_at": {
                     "type": "string"
@@ -2744,6 +2942,23 @@ const docTemplate = `{
         },
         "handler.VariantResponse": {
             "type": "object",
+            "required": [
+                "barcode",
+                "colour_hex",
+                "colour_name",
+                "created_at",
+                "id",
+                "is_low_stock",
+                "price_override",
+                "product_id",
+                "product_is_active",
+                "product_name",
+                "reorder_level",
+                "sku",
+                "unit_price",
+                "units_left",
+                "updated_at"
+            ],
             "properties": {
                 "barcode": {
                     "type": "string"
@@ -2764,7 +2979,8 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "price_override": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "product_id": {
                     "type": "string"
@@ -2794,6 +3010,27 @@ const docTemplate = `{
         },
         "handler.VariantStockResponse": {
             "type": "object",
+            "required": [
+                "barcode",
+                "colour_hex",
+                "colour_name",
+                "created_at",
+                "id",
+                "is_low_stock",
+                "price_override",
+                "product_id",
+                "reorder_level",
+                "revenue",
+                "sku",
+                "unit_price",
+                "units_adjusted",
+                "units_damaged",
+                "units_left",
+                "units_received",
+                "units_returned",
+                "units_sold",
+                "updated_at"
+            ],
             "properties": {
                 "barcode": {
                     "type": "string"
@@ -2814,7 +3051,8 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "price_override": {
-                    "type": "string"
+                    "type": "string",
+                    "x-nullable": true
                 },
                 "product_id": {
                     "type": "string"
@@ -2862,6 +3100,11 @@ const docTemplate = `{
         },
         "httpx.APIError": {
             "type": "object",
+            "required": [
+                "code",
+                "details",
+                "message"
+            ],
             "properties": {
                 "code": {
                     "type": "string"
@@ -2874,6 +3117,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_CategoryResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.CategoryResponse"
@@ -2882,6 +3128,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_CreateMovementResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.CreateMovementResponse"
@@ -2890,6 +3139,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_MovementResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.MovementResponse"
@@ -2898,6 +3150,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_ProductDetailResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.ProductDetailResponse"
@@ -2906,6 +3161,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_ProductResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.ProductResponse"
@@ -2914,6 +3172,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_SessionResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.SessionResponse"
@@ -2922,6 +3183,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_SummaryResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.SummaryResponse"
@@ -2930,6 +3194,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_UserResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.UserResponse"
@@ -2938,6 +3205,9 @@ const docTemplate = `{
         },
         "httpx.DataResponse-handler_VariantStockResponse": {
             "type": "object",
+            "required": [
+                "data"
+            ],
             "properties": {
                 "data": {
                     "$ref": "#/definitions/handler.VariantStockResponse"
@@ -2946,6 +3216,9 @@ const docTemplate = `{
         },
         "httpx.ErrorBody": {
             "type": "object",
+            "required": [
+                "error"
+            ],
             "properties": {
                 "error": {
                     "$ref": "#/definitions/httpx.APIError"
@@ -2954,6 +3227,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_CategoryResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -2968,6 +3245,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_DailySalesResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -2982,6 +3263,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_LowStockResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -2996,6 +3281,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_MovementResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3010,6 +3299,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_ProductListItemResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3024,6 +3317,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_TopSellerResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3038,6 +3335,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_UserResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3052,6 +3353,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_VariantResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3066,6 +3371,10 @@ const docTemplate = `{
         },
         "httpx.ListResponse-handler_VariantStockResponse": {
             "type": "object",
+            "required": [
+                "data",
+                "meta"
+            ],
             "properties": {
                 "data": {
                     "type": "array",
@@ -3080,6 +3389,11 @@ const docTemplate = `{
         },
         "httpx.Meta": {
             "type": "object",
+            "required": [
+                "limit",
+                "page",
+                "total"
+            ],
             "properties": {
                 "limit": {
                     "type": "integer"

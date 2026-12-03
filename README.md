@@ -3,7 +3,7 @@
 Tracks stock for hijab designs and their colour variants. Each colour has its own barcode, and the system records units received, sold and left, plus when to reorder.
 
 - **backend/**: Go REST API (stdlib `net/http`, pgx, sqlc, JWT), tested with Ginkgo + Gomega
-- **frontend/**: Next.js app (coming in milestone 8)
+- **frontend/**: Next.js 16 dashboard: products and colours, barcode scanning, stock history, reports and users (see [frontend/README.md](frontend/README.md))
 
 See [PLAN.md](PLAN.md) for the full design and milestones.
 
@@ -11,6 +11,7 @@ See [PLAN.md](PLAN.md) for the full design and milestones.
 
 ```bash
 docker compose up --build              # postgres + migrations + api
+cd frontend && npm install && npm run dev   # http://localhost:3000
 make -C backend seed-docker            # demo data (6 hijab designs, 34 colours, ~6 weeks of sales)
 curl localhost:8080/healthz            # {"status":"ok"}
 curl localhost:8080/readyz             # {"status":"ready"}

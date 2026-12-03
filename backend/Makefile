@@ -81,7 +81,7 @@ sqlc: ## Generate type-safe query code
 sqlc-check: ## Fail if generated query code is out of date
 	$(GOBIN)/sqlc diff
 
-SWAG_FLAGS := -g main.go -d ./cmd/api,./internal/handler,./internal/httpx --outputTypes go,json,yaml
+SWAG_FLAGS := -g main.go -d ./cmd/api,./internal/handler,./internal/httpx --outputTypes go,json,yaml --requiredByDefault
 
 .PHONY: swag
 swag: ## Generate Swagger docs into docs/ (served at /swagger/index.html)
